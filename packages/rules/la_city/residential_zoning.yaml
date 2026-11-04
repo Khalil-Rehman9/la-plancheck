@@ -1,0 +1,1245 @@
+# City of Los Angeles residential zoning rule pack (Phase 1).
+#
+# The LLM explains; this file decides. Every rule cites the LAMC (or California Government Code)
+# and carries a review_status. "verified" means a developer compared the number with the code text
+# on American Legal Publishing and recorded the ordinance; "needs_verification" means the number was
+# entered from memory of the code and must be checked before it is treated as authoritative.
+# As of version 2025.1 every rule is needs_verification: nothing here was checked against the live
+# code text (this build environment cannot reach codelibrary.amlegal.com). See docs/RULES_AUTHORING.md.
+#
+# Versioning: never edit a published version in place. Bump `version` and `effective_date` and keep
+# the previous file under packages/rules/la_city/archive/.
+
+pack_id: la_city_residential_zoning
+jurisdiction: City of Los Angeles, California
+code: LAMC
+code_edition: >-
+  Los Angeles Municipal Code, Chapter 1 (General Provisions and Zoning), Article 2 (Specific
+  Planning - Zoning Comprehensive Zoning Plan), as published on American Legal Publishing. The pack
+  follows Chapter 1 zoning (R1, RS, RE, RA, RD, R2, R3 zones) - not the Chapter 1A "new zoning
+  code" that is being phased in by community plan - and reflects the Baseline Mansionization and
+  Baseline Hillside Ordinances as amended in 2017, the R1 Variation Zones (2017) and State ADU /
+  SB 9 law as of January 2025.
+effective_date: 2025-01-01
+version: "2025.1"
+source_urls:
+  lamc_chapter_1_article_2: &lamc_url https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640
+  gov_code_adu_chapter_13: https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=GOV&division=1.&title=7.&part=&chapter=13.
+  gov_code_sb9_65852_21: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65852.21
+  gov_code_sb9_66411_7: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=66411.7
+  gov_code_ab2097_65863_2: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65863.2
+  la_city_planning_zoning_code_summary: https://planning.lacity.gov/zoning/zoning-code
+
+# Named zone groups. YAML anchors defined here are re-used by rules below (`zones: *r1_family`).
+zone_groups:
+  r1_family: &r1_family [R1, R1V1, R1V2, R1V3, R1F1, R1F2, R1F3, R1R1, R1R2, R1R3, R1H1, R1H2, R1H3]
+  r1_variation: &r1_variation [R1V1, R1V2, R1V3, R1F1, R1F2, R1F3, R1R1, R1R2, R1R3, R1H1, R1H2, R1H3]
+  # R1 zones whose hillside floor area follows the BHO slope-band table; the R1H zones carry their own tiers.
+  r1_bho: &r1_bho [R1, R1V1, R1V2, R1V3, R1F1, R1F2, R1F3, R1R1, R1R2, R1R3]
+  re_family: &re_family [RE9, RE11, RE15, RE20, RE40]
+  rd_family: &rd_family [RD1.5, RD2, RD3, RD4, RD5, RD6]
+  single_family: &single_family [R1, R1V1, R1V2, R1V3, R1F1, R1F2, R1F3, R1R1, R1R2, R1R3, R1H1, R1H2, R1H3, RS, RE9, RE11, RE15, RE20, RE40, RA]
+  multi_family: &multi_family [R2, RD1.5, RD2, RD3, RD4, RD5, RD6, R3]
+  all_residential: &all_residential [R1, R1V1, R1V2, R1V3, R1F1, R1F2, R1F3, R1R1, R1R2, R1R3, R1H1, R1H2, R1H3, RS, RE9, RE11, RE15, RE20, RE40, RA, R2, RD1.5, RD2, RD3, RD4, RD5, RD6, R3]
+
+zones:
+  - code: RA
+    display_name: RA Suburban Zone
+    family: RA
+    lamc_section: "12.07"
+    purpose: Large-lot single-family homes with limited agricultural uses (truck gardening, some animals). Subject to the Baseline Mansionization Ordinance floor-area limits.
+  - code: RE9
+    display_name: RE9 Residential Estate Zone
+    family: RE
+    lamc_section: "12.07.01"
+    purpose: Single-family estate zone requiring 9,000 sq ft lots.
+  - code: RE11
+    display_name: RE11 Residential Estate Zone
+    family: RE
+    lamc_section: "12.07.01"
+    purpose: Single-family estate zone requiring 11,000 sq ft lots.
+  - code: RE15
+    display_name: RE15 Residential Estate Zone
+    family: RE
+    lamc_section: "12.07.01"
+    purpose: Single-family estate zone requiring 15,000 sq ft lots.
+  - code: RE20
+    display_name: RE20 Residential Estate Zone
+    family: RE
+    lamc_section: "12.07.01"
+    purpose: Single-family estate zone requiring 20,000 sq ft lots.
+  - code: RE40
+    display_name: RE40 Residential Estate Zone
+    family: RE
+    lamc_section: "12.07.01"
+    purpose: Single-family estate zone requiring 40,000 sq ft lots; common in the Santa Monica Mountains.
+  - code: RS
+    display_name: RS Suburban Zone
+    family: RS
+    lamc_section: "12.07.1"
+    purpose: Single-family zone with 7,500 sq ft minimum lots, between RE and R1 in intensity.
+  - code: R1
+    display_name: R1 One-Family Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: The City's most common single-family zone; one single-family dwelling per 5,000 sq ft lot plus ADUs and, where eligible, SB 9 units.
+  - code: R1V1
+    display_name: R1V1 One-Family Variable Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone (2017) with a neighbourhood-specific floor-area ratio and massing standards; "V" = variable mass, suffix 1 = the most permissive floor-area tier.
+    notes: R1 Variation Zones were adopted in 2017 (Ord. No. 184,827, CPC-2016-2110-CA); the development standards were inserted into LAMC 12.08 itself (the R1 Variation Zone tables in 12.08 C.5) with height rules in 12.21.6 - not 12.08.1, which is the RU zone. Tier numbers, their floor-area ratios and the ordinance number need verification.
+  - code: R1V2
+    display_name: R1V2 One-Family Variable Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone, variable mass, floor-area tier 2.
+  - code: R1V3
+    display_name: R1V3 One-Family Variable Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone, variable mass, floor-area tier 3 (most restrictive).
+  - code: R1F1
+    display_name: R1F1 One-Family Front Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone that concentrates building mass toward the front of the lot (two-story front, one-story rear), floor-area tier 1.
+  - code: R1F2
+    display_name: R1F2 One-Family Front Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone, front mass, floor-area tier 2.
+  - code: R1F3
+    display_name: R1F3 One-Family Front Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone, front mass, floor-area tier 3.
+  - code: R1R1
+    display_name: R1R1 One-Family Rear Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone that keeps the street frontage low and places second-story mass toward the rear, floor-area tier 1.
+  - code: R1R2
+    display_name: R1R2 One-Family Rear Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone, rear mass, floor-area tier 2.
+  - code: R1R3
+    display_name: R1R3 One-Family Rear Mass Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone, rear mass, floor-area tier 3.
+  - code: R1H1
+    display_name: R1H1 One-Family Hillside Variation Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone for hillside neighbourhoods, floor-area tier 1.
+  - code: R1H2
+    display_name: R1H2 One-Family Hillside Variation Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone for hillside neighbourhoods, floor-area tier 2.
+  - code: R1H3
+    display_name: R1H3 One-Family Hillside Variation Zone
+    family: R1
+    lamc_section: "12.08"
+    purpose: R1 variation zone for hillside neighbourhoods, floor-area tier 3.
+  - code: R2
+    display_name: R2 Two-Family Zone
+    family: R2
+    lamc_section: "12.09"
+    purpose: Duplexes and two single-family homes on one lot; one unit per 2,500 sq ft of lot area.
+  - code: RD1.5
+    display_name: RD1.5 Restricted Density Multiple Dwelling Zone
+    family: RD
+    lamc_section: "12.09.1"
+    purpose: Low-rise multifamily; one dwelling unit per 1,500 sq ft of lot area.
+  - code: RD2
+    display_name: RD2 Restricted Density Multiple Dwelling Zone
+    family: RD
+    lamc_section: "12.09.1"
+    purpose: Low-rise multifamily; one dwelling unit per 2,000 sq ft of lot area.
+  - code: RD3
+    display_name: RD3 Restricted Density Multiple Dwelling Zone
+    family: RD
+    lamc_section: "12.09.1"
+    purpose: Low-rise multifamily; one dwelling unit per 3,000 sq ft of lot area.
+  - code: RD4
+    display_name: RD4 Restricted Density Multiple Dwelling Zone
+    family: RD
+    lamc_section: "12.09.1"
+    purpose: Low-rise multifamily; one dwelling unit per 4,000 sq ft of lot area.
+  - code: RD5
+    display_name: RD5 Restricted Density Multiple Dwelling Zone
+    family: RD
+    lamc_section: "12.09.1"
+    purpose: Low-rise multifamily; one dwelling unit per 5,000 sq ft of lot area.
+  - code: RD6
+    display_name: RD6 Restricted Density Multiple Dwelling Zone
+    family: RD
+    lamc_section: "12.09.1"
+    purpose: Low-rise multifamily; one dwelling unit per 6,000 sq ft of lot area.
+  - code: R3
+    display_name: R3 Multiple Dwelling Zone
+    family: R3
+    lamc_section: "12.10"
+    purpose: Apartments and small-lot multifamily; one dwelling unit per 800 sq ft of lot area.
+
+
+rules:
+  # ========================================================================= R1 (12.08)
+  - id: r1.lot_area
+    title: R1 minimum lot area and width
+    applies_to: {zones: *r1_family}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 5000, min_lot_width_ft: 50}
+    citation: {code: LAMC, section: "12.08 C.4", title: "R1 One-Family Zone - Lot Area", url: *lamc_url}
+    explanation: A new R1 lot must be at least 5,000 square feet and 50 feet wide. Existing smaller lots that were legally created can usually still be built on.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: High confidence from memory (5,000 sq ft / 50 ft); confirm paragraph number and text on American Legal.
+
+  - id: r1.density
+    title: R1 one single-family dwelling per lot
+    applies_to: {zones: *r1_family}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 5000, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.08 A", title: "R1 One-Family Zone - Use", url: *lamc_url}
+    explanation: R1 allows one house per lot. Accessory dwelling units (ADUs), junior ADUs and SB 9 units are allowed on top of that under separate state and local rules.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r1.front_yard
+    title: R1 front yard
+    applies_to: {zones: *r1_family}
+    category: setback
+    check: min_setback
+    params: {yard: front, pct_of_lot_depth: 20, max_required_ft: 20, prevailing_setback: true}
+    citation: {code: LAMC, section: "12.08 C.1", title: "R1 One-Family Zone - Front Yard", url: *lamc_url}
+    explanation: The house must sit back from the front property line by 20% of the lot depth, but never more than 20 feet is required. Where most houses on the block share a deeper or shallower setback, that "prevailing setback" applies instead.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Prevailing setback is computed under LAMC 12.08 C.1 using lots on the same block face; the pack cannot compute it without neighbouring footprints.
+
+  - id: r1.side_yard
+    title: R1 side yards
+    applies_to: {zones: *r1_family}
+    category: setback
+    check: min_setback
+    params: {yard: side, min_ft: 5, narrow_lot_below_width_ft: 50, narrow_lot_pct_of_width: 10, narrow_lot_min_ft: 3, per_story_above_2nd_ft: 1, per_story_cap_ft: 16}
+    citation: {code: LAMC, section: "12.08 C.2", title: "R1 One-Family Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard must be at least 5 feet; on a lot narrower than 50 feet it may be 10% of the lot width instead, but never less than 3 feet. A building taller than two stories needs one extra foot of side yard for each story above the second, and no more than 16 feet is ever required.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: 12.08 C.2 carries both the narrow-lot clause (lots under 50 ft wide - 10% of lot width, not less than 3 ft) and the "in no event more than 16 feet" cap alongside the per-story increase; both are modelled from memory of the text and need verification against American Legal.
+
+  - id: r1.rear_yard
+    title: R1 rear yard
+    applies_to: {zones: *r1_family}
+    category: setback
+    check: min_setback
+    params: {yard: rear, min_ft: 15}
+    citation: {code: LAMC, section: "12.08 C.3", title: "R1 One-Family Zone - Rear Yard", url: *lamc_url}
+    explanation: The main house must stay at least 15 feet from the rear property line. Detached garages and ADUs follow their own, smaller setbacks.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: bmo.rfa.r1
+    title: R1 maximum residential floor area (Baseline Mansionization Ordinance)
+    applies_to: {zones: [R1], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.45, basis: lot_area}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 One-Family Zone - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: Outside hillside areas, the total floor area of the house (plus accessory buildings) may not exceed 45% of the lot area. On a 6,000 sq ft lot that is 2,700 sq ft.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: 2017 BMO amendment (Ord. No. 184,802) reduced R1 from 0.50 to 0.45 and removed most bonuses; a garage exemption (up to 400 sq ft detached / 200 sq ft attached) and covered porch/patio exemptions remain - verify exact exemptions and the paragraph number within 12.08 C. Task spec referenced 12.21.1 A; cross-check which section holds the ratio.
+
+  - id: r1var.rfa.tier1
+    title: R1 variation zones floor-area tier 1
+    applies_to: {zones: [R1V1, R1F1, R1R1], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.55, basis: lot_area}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Residential Floor Area", url: *lamc_url}
+    explanation: In an R1 variation zone with the number 1, the house may be up to roughly 55% of the lot area in floor area (the most generous of the three tiers).
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Tier ratios (0.55 / 0.45 / 0.35) are from memory of the R1 Variation Zones ordinance (Ord. No. 184,827) and must be verified; some tiers also apply lot-size-dependent sliding scales. The V/F/R variations are flat-lot zones (hillside lots fall back to the BHO slope-band table); the R1H hillside variations have their own r1h.rfa.* rules.
+
+  - id: r1var.rfa.tier2
+    title: R1 variation zones floor-area tier 2
+    applies_to: {zones: [R1V2, R1F2, R1R2], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.45, basis: lot_area}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Residential Floor Area", url: *lamc_url}
+    explanation: In an R1 variation zone with the number 2, floor area is limited to roughly 45% of the lot area.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See r1var.rfa.tier1.
+
+  - id: r1var.rfa.tier3
+    title: R1 variation zones floor-area tier 3
+    applies_to: {zones: [R1V3, R1F3, R1R3], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.35, basis: lot_area}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Residential Floor Area", url: *lamc_url}
+    explanation: In an R1 variation zone with the number 3, floor area is limited to roughly 35% of the lot area (the most restrictive tier).
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See r1var.rfa.tier1.
+
+  - id: r1h.rfa.tier1
+    title: R1H hillside variation zone floor-area tier 1
+    applies_to: {zones: [R1H1]}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.55, basis: lot_area}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Residential Floor Area (hillside variations)", url: *lamc_url}
+    explanation: R1H is the hillside version of the R1 variation zones. In an R1H zone with the number 1 the house may be up to roughly 55% of the lot area in floor area; this tier applies instead of the general hillside slope-band table.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: The R1H zones were written for hillside neighbourhoods, so their tier governs whether or not the lot is inside the mapped LAMC 12.03 Hillside Area and they are excluded from bho.rfa.r1 (the generic BHO slope-band table). The R1H basis itself is unconfirmed - the ordinance may use a slope-banded or lot-size-dependent table rather than a flat ratio; replace this rule with a max_rfa_hillside_slope_band table once the Ord. No. 184,827 text is checked. Other BHO standards (height, grading) still apply through the hillside_area rules.
+
+  - id: r1h.rfa.tier2
+    title: R1H hillside variation zone floor-area tier 2
+    applies_to: {zones: [R1H2]}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.45, basis: lot_area}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Residential Floor Area (hillside variations)", url: *lamc_url}
+    explanation: In an R1H zone with the number 2, the hillside variation zone limits floor area to roughly 45% of the lot area, in place of the general hillside slope-band table.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See r1h.rfa.tier1.
+
+  - id: r1h.rfa.tier3
+    title: R1H hillside variation zone floor-area tier 3
+    applies_to: {zones: [R1H3]}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.35, basis: lot_area}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Residential Floor Area (hillside variations)", url: *lamc_url}
+    explanation: In an R1H zone with the number 3, the hillside variation zone limits floor area to roughly 35% of the lot area (the most restrictive tier), in place of the general hillside slope-band table.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See r1h.rfa.tier1.
+
+  - id: r1var.lot_coverage
+    title: R1 variation zones maximum lot coverage
+    applies_to: {zones: *r1_variation}
+    category: lot_coverage
+    check: max_lot_coverage
+    params: {max_pct: 40}
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Lot Coverage", url: *lamc_url}
+    explanation: In the R1 variation zones, buildings may cover no more than about 40% of the lot, in addition to the floor-area limit.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Standard R1 has no lot-coverage limit; the variation zones add one together with encroachment-plane and massing rules not modelled here. 40% is from memory - verify per variation (V / F / R / H).
+
+  # ========================================================================= RS (12.07.1)
+  - id: rs.lot_area
+    title: RS minimum lot area and width
+    applies_to: {zones: [RS]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 7500, min_lot_width_ft: 60}
+    citation: {code: LAMC, section: "12.07.1 C.4", title: "RS Suburban Zone - Lot Area", url: *lamc_url}
+    explanation: A new RS lot must be at least 7,500 square feet and 60 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rs.density
+    title: RS one single-family dwelling per lot
+    applies_to: {zones: [RS]}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 7500, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.07.1 A", title: "RS Suburban Zone - Use", url: *lamc_url}
+    explanation: RS allows one house per lot, plus ADUs and SB 9 units where eligible.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rs.front_yard
+    title: RS front yard
+    applies_to: {zones: [RS]}
+    category: setback
+    check: min_setback
+    params: {yard: front, pct_of_lot_depth: 20, max_required_ft: 25, prevailing_setback: true}
+    citation: {code: LAMC, section: "12.07.1 C.1", title: "RS Suburban Zone - Front Yard", url: *lamc_url}
+    explanation: The front yard is 20% of the lot depth, but never more than 25 feet is required. The block's prevailing setback may govern.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rs.side_yard
+    title: RS side yards
+    applies_to: {zones: [RS]}
+    category: setback
+    check: min_setback
+    params: {yard: side, min_ft: 5, per_story_above_2nd_ft: 1}
+    citation: {code: LAMC, section: "12.07.1 C.2", title: "RS Suburban Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard must be at least 5 feet, plus one foot per story above the second.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rs.rear_yard
+    title: RS rear yard
+    applies_to: {zones: [RS]}
+    category: setback
+    check: min_setback
+    params: {yard: rear, min_ft: 15}
+    citation: {code: LAMC, section: "12.07.1 C.3", title: "RS Suburban Zone - Rear Yard", url: *lamc_url}
+    explanation: The main house must stay at least 15 feet from the rear property line.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: bmo.rfa.rs
+    title: RS maximum residential floor area (Baseline Mansionization Ordinance)
+    applies_to: {zones: [RS], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.45, basis: lot_area}
+    citation: {code: LAMC, section: "12.07.1 C.5", title: "RS Suburban Zone - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: Outside hillside areas the house may not exceed 45% of the lot area in floor area.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See bmo.rfa.r1 for exemptions and ordinance history.
+
+  # ========================================================================= RE (12.07.01)
+  - id: re9.lot_area
+    title: RE9 minimum lot area and width
+    applies_to: {zones: [RE9]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 9000, min_lot_width_ft: 65}
+    citation: {code: LAMC, section: "12.07.01 C.4", title: "RE Residential Estate Zone - Lot Area", url: *lamc_url}
+    explanation: A new RE9 lot must be at least 9,000 square feet and 65 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Lot area is implied by the zone name; the 65 ft width is from memory.
+
+  - id: re11.lot_area
+    title: RE11 minimum lot area and width
+    applies_to: {zones: [RE11]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 11000, min_lot_width_ft: 70}
+    citation: {code: LAMC, section: "12.07.01 C.4", title: "RE Residential Estate Zone - Lot Area", url: *lamc_url}
+    explanation: A new RE11 lot must be at least 11,000 square feet and 70 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: re15.lot_area
+    title: RE15 minimum lot area and width
+    applies_to: {zones: [RE15]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 15000, min_lot_width_ft: 80}
+    citation: {code: LAMC, section: "12.07.01 C.4", title: "RE Residential Estate Zone - Lot Area", url: *lamc_url}
+    explanation: A new RE15 lot must be at least 15,000 square feet and 80 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: re20.lot_area
+    title: RE20 minimum lot area and width
+    applies_to: {zones: [RE20]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 20000, min_lot_width_ft: 80}
+    citation: {code: LAMC, section: "12.07.01 C.4", title: "RE Residential Estate Zone - Lot Area", url: *lamc_url}
+    explanation: A new RE20 lot must be at least 20,000 square feet and 80 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: re40.lot_area
+    title: RE40 minimum lot area and width
+    applies_to: {zones: [RE40]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 40000, min_lot_width_ft: 80}
+    citation: {code: LAMC, section: "12.07.01 C.4", title: "RE Residential Estate Zone - Lot Area", url: *lamc_url}
+    explanation: A new RE40 lot must be at least 40,000 square feet and 80 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: re9.density
+    title: RE9 one single-family dwelling per lot
+    applies_to: {zones: [RE9]}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 9000, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.07.01 A", title: "RE Residential Estate Zone - Use", url: *lamc_url}
+    explanation: RE9 allows one house per lot (9,000 square feet of lot area per dwelling, the zone's minimum lot size), plus ADUs and SB 9 units where eligible.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Lot area per dwelling equals the RE9 minimum lot area (12.07.01 C.4); verify.
+
+  - id: re11.density
+    title: RE11 one single-family dwelling per lot
+    applies_to: {zones: [RE11]}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 11000, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.07.01 A", title: "RE Residential Estate Zone - Use", url: *lamc_url}
+    explanation: RE11 allows one house per lot (11,000 square feet of lot area per dwelling, the zone's minimum lot size), plus ADUs and SB 9 units where eligible.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Lot area per dwelling equals the RE11 minimum lot area (12.07.01 C.4); verify.
+
+  - id: re15.density
+    title: RE15 one single-family dwelling per lot
+    applies_to: {zones: [RE15]}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 15000, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.07.01 A", title: "RE Residential Estate Zone - Use", url: *lamc_url}
+    explanation: RE15 allows one house per lot (15,000 square feet of lot area per dwelling, the zone's minimum lot size), plus ADUs and SB 9 units where eligible.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Lot area per dwelling equals the RE15 minimum lot area (12.07.01 C.4); verify.
+
+  - id: re20.density
+    title: RE20 one single-family dwelling per lot
+    applies_to: {zones: [RE20]}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 20000, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.07.01 A", title: "RE Residential Estate Zone - Use", url: *lamc_url}
+    explanation: RE20 allows one house per lot (20,000 square feet of lot area per dwelling, the zone's minimum lot size), plus ADUs and SB 9 units where eligible.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Lot area per dwelling equals the RE20 minimum lot area (12.07.01 C.4); verify.
+
+  - id: re40.density
+    title: RE40 one single-family dwelling per lot
+    applies_to: {zones: [RE40]}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 40000, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.07.01 A", title: "RE Residential Estate Zone - Use", url: *lamc_url}
+    explanation: RE40 allows one house per lot (40,000 square feet of lot area per dwelling, the zone's minimum lot size), plus ADUs and SB 9 units where eligible.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Lot area per dwelling equals the RE40 minimum lot area (12.07.01 C.4); verify.
+
+  - id: re.front_yard
+    title: RE front yard
+    applies_to: {zones: *re_family}
+    category: setback
+    check: min_setback
+    params: {yard: front, pct_of_lot_depth: 25, max_required_ft: 25, prevailing_setback: true}
+    citation: {code: LAMC, section: "12.07.01 C.1", title: "RE Residential Estate Zone - Front Yard", url: *lamc_url}
+    explanation: The front yard is 25% of the lot depth, but never more than 25 feet is required. The block's prevailing setback may govern.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: re.side_yard
+    title: RE side yards
+    applies_to: {zones: *re_family}
+    category: setback
+    check: min_setback
+    params: {yard: side, pct_of_lot_width: 10, min_ft: 5, max_required_ft: 10, per_story_above_2nd_ft: 1}
+    citation: {code: LAMC, section: "12.07.01 C.2", title: "RE Residential Estate Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard is 10% of the lot width - at least 5 feet and never more than 10 feet is required - plus one foot per story above the second.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Verify whether RE15/RE20/RE40 require a flat 10 ft side yard rather than the 10% formula.
+
+  - id: re.rear_yard
+    title: RE rear yard
+    applies_to: {zones: *re_family}
+    category: setback
+    check: min_setback
+    params: {yard: rear, min_ft: 25}
+    citation: {code: LAMC, section: "12.07.01 C.3", title: "RE Residential Estate Zone - Rear Yard", url: *lamc_url}
+    explanation: The main house must stay at least 25 feet from the rear property line.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: 25 ft is from memory; some sources give 15 ft for RE9/RE11 - verify per zone.
+
+  - id: bmo.rfa.re9_re11
+    title: RE9 / RE11 maximum residential floor area (BMO)
+    applies_to: {zones: [RE9, RE11], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.40, basis: lot_area}
+    citation: {code: LAMC, section: "12.07.01 C.5", title: "RE Residential Estate Zone - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: Outside hillside areas, RE9 and RE11 houses may not exceed 40% of the lot area in floor area.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See bmo.rfa.r1 for exemptions and ordinance history.
+
+  - id: bmo.rfa.re15_re20_re40
+    title: RE15 / RE20 / RE40 maximum residential floor area (BMO)
+    applies_to: {zones: [RE15, RE20, RE40], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.35, basis: lot_area}
+    citation: {code: LAMC, section: "12.07.01 C.5", title: "RE Residential Estate Zone - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: Outside hillside areas, RE15, RE20 and RE40 houses may not exceed 35% of the lot area in floor area.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Verify whether RE40 uses a sliding scale for very large lots.
+
+  # ========================================================================= RA (12.07)
+  - id: ra.lot_area
+    title: RA minimum lot area and width
+    applies_to: {zones: [RA]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 17500, min_lot_width_ft: 70}
+    citation: {code: LAMC, section: "12.07 C.4", title: "RA Suburban Zone - Lot Area", url: *lamc_url}
+    explanation: A new RA lot must be at least 17,500 square feet and 70 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: ra.density
+    title: RA one single-family dwelling per lot
+    applies_to: {zones: [RA]}
+    category: density
+    check: max_density
+    params: {max_units: 1, lot_area_per_unit_sqft: 17500, dwelling_type: one single-family dwelling}
+    citation: {code: LAMC, section: "12.07 A", title: "RA Suburban Zone - Use", url: *lamc_url}
+    explanation: RA allows one house per lot (with limited agricultural uses), plus ADUs and SB 9 units where eligible.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: ra.front_yard
+    title: RA front yard
+    applies_to: {zones: [RA]}
+    category: setback
+    check: min_setback
+    params: {yard: front, min_ft: 25, prevailing_setback: true}
+    citation: {code: LAMC, section: "12.07 C.1", title: "RA Suburban Zone - Front Yard", url: *lamc_url}
+    explanation: The house must sit at least 25 feet back from the front property line; the block's prevailing setback may govern.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: ra.side_yard
+    title: RA side yards
+    applies_to: {zones: [RA]}
+    category: setback
+    check: min_setback
+    params: {yard: side, pct_of_lot_width: 10, min_ft: 5, max_required_ft: 10, per_story_above_2nd_ft: 1}
+    citation: {code: LAMC, section: "12.07 C.2", title: "RA Suburban Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard is 10% of the lot width - at least 5 feet and never more than 10 feet is required - plus one foot per story above the second.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: ra.rear_yard
+    title: RA rear yard
+    applies_to: {zones: [RA]}
+    category: setback
+    check: min_setback
+    params: {yard: rear, min_ft: 25}
+    citation: {code: LAMC, section: "12.07 C.3", title: "RA Suburban Zone - Rear Yard", url: *lamc_url}
+    explanation: The main house must stay at least 25 feet from the rear property line.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: bmo.rfa.ra
+    title: RA maximum residential floor area (BMO)
+    applies_to: {zones: [RA], hillside_area: false}
+    category: floor_area
+    check: max_rfa_ratio
+    params: {ratio: 0.25, basis: lot_area}
+    citation: {code: LAMC, section: "12.07 C.5", title: "RA Suburban Zone - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: Outside hillside areas, an RA house may not exceed 25% of the lot area in floor area.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: RA may use a sliding scale (higher ratio for the first portion of lot area); the flat 0.25 is a conservative reading - verify.
+
+  # ========================================================================= Height: BMO (12.21.1 A.1) and BHO (12.21 C.10)
+  - id: bmo.height.single_family
+    title: Single-family zone height limit (Baseline Mansionization Ordinance)
+    applies_to: {zones: *single_family, hillside_area: false}
+    category: height
+    check: max_height
+    params:
+      by_height_district:
+        "1": {height_ft: 33, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25}
+        "1L": {height_ft: 33, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25}
+        "1VL": {height_ft: 33, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25}
+        "1XL": {height_ft: 30, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25, max_stories: 2}
+        "1SS": {height_ft: 30, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25}
+        default: {height_ft: 33, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25}
+    citation: {code: LAMC, section: "12.21.1 A.1", title: "Height of Buildings or Structures - Height District No. 1 (RA, RE, RS, R1 zones)", url: *lamc_url}
+    explanation: In the usual Height District 1, a single-family house outside a hillside area may be up to 33 feet tall, or 28 feet if the roof is flat or pitched at less than 25%. Height is measured as an envelope from the grade at every point.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: 33 / 28 ft values are high confidence for HD 1; the 1XL / 1SS entries (30 ft, 2 stories) and whether 1L / 1VL simply inherit the HD 1 values are from memory and need verification against 12.21.1 A.1 and A.10.
+
+  - id: bho.height.single_family
+    title: Single-family zone height limit in a Hillside Area (Baseline Hillside Ordinance)
+    applies_to: {zones: *single_family, hillside_area: true}
+    category: height
+    check: max_height
+    params:
+      by_height_district:
+        "1": {height_ft: 33, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25}
+        default: {height_ft: 33, flat_roof_height_ft: 28, flat_roof_slope_threshold_pct: 25}
+    citation: {code: LAMC, section: "12.21 C.10(d)", title: "Hillside Area Development Standards - Height Limits", url: *lamc_url}
+    explanation: In a hillside area the Baseline Hillside Ordinance replaces the regular height rule - 33 feet (28 feet for roofs pitched below 25%) measured as an envelope from the natural or finished grade at every point, so a house on a steep lot cannot stack extra height on the downhill side.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: The BHO height table varies by height district (1, 1L, 1VL, 1XL, 1SS) and allows limited additional height for a downhill-side wall; only the HD 1 figure is modelled - verify all entries of the 12.21 C.10(d) table.
+
+  - id: hcr.informational
+    title: Hillside Construction Regulation (HCR) district
+    applies_to: {zones: *single_family, hcr: true}
+    category: informational
+    check: informational
+    params:
+      key: hcr_regulations
+      summary: HCR district - additional grading, hauling, floor-area and construction-management limits apply on top of the Baseline Hillside Ordinance (LAMC 13.20).
+    citation: {code: LAMC, section: "13.20", title: "HCR Hillside Construction Regulation Supplemental Use District", url: *lamc_url}
+    explanation: Your parcel is in a Hillside Construction Regulation district. Beyond the normal hillside rules, the City limits grading quantities and hauling, may cap the house size further, and requires construction-management conditions. Expect extra review time.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: HCR districts are mapped per neighbourhood (e.g. Bel Air-Beverly Crest). The district is a Supplemental Use District in LAMC Article 3 (Sec. 13.20, added by Ord. No. 184,827, eff. 3/24/2017), not the older 12.21 A.17 hillside street-access standards. Numeric grading caps are not modelled.
+
+  # ========================================================================= BHO residential floor area by slope band (12.21 C.10(b))
+  - id: bho.rfa.r1
+    title: R1 hillside residential floor area by slope band (BHO)
+    applies_to: {zones: *r1_bho, hillside_area: true}
+    category: floor_area
+    check: max_rfa_hillside_slope_band
+    params:
+      bands:
+        - {min_slope_pct: 0, max_slope_pct: 15, ratio: 0.50}
+        - {min_slope_pct: 15, max_slope_pct: 30, ratio: 0.45}
+        - {min_slope_pct: 30, max_slope_pct: 45, ratio: 0.40}
+        - {min_slope_pct: 45, max_slope_pct: 60, ratio: 0.35}
+        - {min_slope_pct: 60, max_slope_pct: 100, ratio: 0.30}
+        - {min_slope_pct: 100, max_slope_pct: null, ratio: 0.25}
+    citation: {code: LAMC, section: "12.21 C.10(b)", title: "Hillside Area Development Standards - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: In a hillside area the allowed house size depends on how steep the lot is - the steeper the average slope, the smaller the share of lot area you may build. A slope analysis stamped by a surveyor or engineer sets the band.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Band boundaries and ratios are from memory of the BHO table (Ord. No. 181,624 as amended by Ord. No. 184,802) and must be verified line by line. The BHO also sets a guaranteed minimum RFA and bonuses (e.g. for proportional stories) that are not modelled.
+
+  - id: bho.rfa.rs
+    title: RS hillside residential floor area by slope band (BHO)
+    applies_to: {zones: [RS], hillside_area: true}
+    category: floor_area
+    check: max_rfa_hillside_slope_band
+    params:
+      bands:
+        - {min_slope_pct: 0, max_slope_pct: 15, ratio: 0.50}
+        - {min_slope_pct: 15, max_slope_pct: 30, ratio: 0.45}
+        - {min_slope_pct: 30, max_slope_pct: 45, ratio: 0.40}
+        - {min_slope_pct: 45, max_slope_pct: 60, ratio: 0.35}
+        - {min_slope_pct: 60, max_slope_pct: 100, ratio: 0.30}
+        - {min_slope_pct: 100, max_slope_pct: null, ratio: 0.25}
+    citation: {code: LAMC, section: "12.21 C.10(b)", title: "Hillside Area Development Standards - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: In a hillside area the allowed RS house size depends on the average slope of the lot; steeper lots get a smaller ratio.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See bho.rfa.r1.
+
+  - id: bho.rfa.re9_re11
+    title: RE9 / RE11 hillside residential floor area by slope band (BHO)
+    applies_to: {zones: [RE9, RE11], hillside_area: true}
+    category: floor_area
+    check: max_rfa_hillside_slope_band
+    params:
+      bands:
+        - {min_slope_pct: 0, max_slope_pct: 15, ratio: 0.45}
+        - {min_slope_pct: 15, max_slope_pct: 30, ratio: 0.40}
+        - {min_slope_pct: 30, max_slope_pct: 45, ratio: 0.35}
+        - {min_slope_pct: 45, max_slope_pct: 60, ratio: 0.30}
+        - {min_slope_pct: 60, max_slope_pct: 100, ratio: 0.25}
+        - {min_slope_pct: 100, max_slope_pct: null, ratio: 0.20}
+    citation: {code: LAMC, section: "12.21 C.10(b)", title: "Hillside Area Development Standards - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: In a hillside area the allowed RE9 / RE11 house size depends on the average slope of the lot; steeper lots get a smaller ratio.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See bho.rfa.r1.
+
+  - id: bho.rfa.re15_re20_re40
+    title: RE15 / RE20 / RE40 hillside residential floor area by slope band (BHO)
+    applies_to: {zones: [RE15, RE20, RE40], hillside_area: true}
+    category: floor_area
+    check: max_rfa_hillside_slope_band
+    params:
+      bands:
+        - {min_slope_pct: 0, max_slope_pct: 15, ratio: 0.40}
+        - {min_slope_pct: 15, max_slope_pct: 30, ratio: 0.35}
+        - {min_slope_pct: 30, max_slope_pct: 45, ratio: 0.30}
+        - {min_slope_pct: 45, max_slope_pct: 60, ratio: 0.25}
+        - {min_slope_pct: 60, max_slope_pct: 100, ratio: 0.20}
+        - {min_slope_pct: 100, max_slope_pct: null, ratio: 0.15}
+    citation: {code: LAMC, section: "12.21 C.10(b)", title: "Hillside Area Development Standards - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: In a hillside area the allowed RE15 / RE20 / RE40 house size depends on the average slope of the lot; steeper lots get a smaller ratio.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See bho.rfa.r1.
+
+  - id: bho.rfa.ra
+    title: RA hillside residential floor area by slope band (BHO)
+    applies_to: {zones: [RA], hillside_area: true}
+    category: floor_area
+    check: max_rfa_hillside_slope_band
+    params:
+      bands:
+        - {min_slope_pct: 0, max_slope_pct: 15, ratio: 0.35}
+        - {min_slope_pct: 15, max_slope_pct: 30, ratio: 0.30}
+        - {min_slope_pct: 30, max_slope_pct: 45, ratio: 0.25}
+        - {min_slope_pct: 45, max_slope_pct: 60, ratio: 0.20}
+        - {min_slope_pct: 60, max_slope_pct: 100, ratio: 0.15}
+        - {min_slope_pct: 100, max_slope_pct: null, ratio: 0.10}
+    citation: {code: LAMC, section: "12.21 C.10(b)", title: "Hillside Area Development Standards - Maximum Residential Floor Area", url: *lamc_url}
+    explanation: In a hillside area the allowed RA house size depends on the average slope of the lot; steeper lots get a smaller ratio.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: See bho.rfa.r1.
+
+  # ========================================================================= R2 (12.09)
+  - id: r2.lot_area
+    title: R2 minimum lot area and width
+    applies_to: {zones: [R2]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 5000, min_lot_width_ft: 50}
+    citation: {code: LAMC, section: "12.09 C.4", title: "R2 Two-Family Zone - Lot Area", url: *lamc_url}
+    explanation: A new R2 lot must be at least 5,000 square feet and 50 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r2.density
+    title: R2 density - one unit per 2,500 sq ft
+    applies_to: {zones: [R2]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 2500, dwelling_type: two-family dwelling or two single-family dwellings}
+    citation: {code: LAMC, section: "12.09 C.4", title: "R2 Two-Family Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: R2 allows one home for every 2,500 square feet of lot - a standard 5,000 sq ft lot gets a duplex or two houses. ADUs are additional.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r2.front_yard
+    title: R2 front yard
+    applies_to: {zones: [R2]}
+    category: setback
+    check: min_setback
+    params: {yard: front, pct_of_lot_depth: 20, max_required_ft: 20, prevailing_setback: true}
+    citation: {code: LAMC, section: "12.09 C.1", title: "R2 Two-Family Zone - Front Yard", url: *lamc_url}
+    explanation: Same as R1 - 20% of the lot depth up to 20 feet, or the block's prevailing setback.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r2.side_yard
+    title: R2 side yards
+    applies_to: {zones: [R2]}
+    category: setback
+    check: min_setback
+    params: {yard: side, min_ft: 5, narrow_lot_below_width_ft: 50, narrow_lot_pct_of_width: 10, narrow_lot_min_ft: 3, per_story_above_2nd_ft: 1, per_story_cap_ft: 16}
+    citation: {code: LAMC, section: "12.09 C.2", title: "R2 Two-Family Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard must be at least 5 feet (10% of the lot width, not less than 3 feet, on a lot narrower than 50 feet), plus one foot per story above the second (never more than 16 feet is required).
+    notes: 12.09 C.2 carries the same narrow-lot clause and 16 ft cap as R1 (12.08 C.2); verify.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r2.rear_yard
+    title: R2 rear yard
+    applies_to: {zones: [R2]}
+    category: setback
+    check: min_setback
+    params: {yard: rear, min_ft: 15}
+    citation: {code: LAMC, section: "12.09 C.3", title: "R2 Two-Family Zone - Rear Yard", url: *lamc_url}
+    explanation: Buildings must stay at least 15 feet from the rear property line.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  # ========================================================================= RD (12.09.1)
+  - id: rd1.5.lot_area
+    title: RD1.5 minimum lot area and width
+    applies_to: {zones: [RD1.5]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 5000, min_lot_width_ft: 50}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Restricted Density Multiple Dwelling Zone - Lot Area", url: *lamc_url}
+    explanation: A new RD1.5 lot must be at least 5,000 square feet and 50 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd2.lot_area
+    title: RD2 minimum lot area and width
+    applies_to: {zones: [RD2]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 5000, min_lot_width_ft: 50}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Restricted Density Multiple Dwelling Zone - Lot Area", url: *lamc_url}
+    explanation: A new RD2 lot must be at least 5,000 square feet and 50 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd3.lot_area
+    title: RD3 minimum lot area and width
+    applies_to: {zones: [RD3]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 6000, min_lot_width_ft: 60}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Restricted Density Multiple Dwelling Zone - Lot Area", url: *lamc_url}
+    explanation: A new RD3 lot must be at least 6,000 square feet and 60 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd4.lot_area
+    title: RD4 minimum lot area and width
+    applies_to: {zones: [RD4]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 8000, min_lot_width_ft: 60}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Restricted Density Multiple Dwelling Zone - Lot Area", url: *lamc_url}
+    explanation: A new RD4 lot must be at least 8,000 square feet and 60 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd5.lot_area
+    title: RD5 minimum lot area and width
+    applies_to: {zones: [RD5]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 10000, min_lot_width_ft: 70}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Restricted Density Multiple Dwelling Zone - Lot Area", url: *lamc_url}
+    explanation: A new RD5 lot must be at least 10,000 square feet and 70 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd6.lot_area
+    title: RD6 minimum lot area and width
+    applies_to: {zones: [RD6]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 12000, min_lot_width_ft: 70}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Restricted Density Multiple Dwelling Zone - Lot Area", url: *lamc_url}
+    explanation: A new RD6 lot must be at least 12,000 square feet and 70 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd1.5.density
+    title: RD1.5 density - one unit per 1,500 sq ft
+    applies_to: {zones: [RD1.5]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 1500, dwelling_type: multiple dwelling}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: RD1.5 allows one home for every 1,500 square feet of lot area, rounded down - a 7,500 sq ft lot gets 5 units.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: The RD suffix is the lot area per unit in thousands of square feet; high confidence.
+
+  - id: rd2.density
+    title: RD2 density - one unit per 2,000 sq ft
+    applies_to: {zones: [RD2]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 2000, dwelling_type: multiple dwelling}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: RD2 allows one home for every 2,000 square feet of lot area, rounded down.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd3.density
+    title: RD3 density - one unit per 3,000 sq ft
+    applies_to: {zones: [RD3]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 3000, dwelling_type: multiple dwelling}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: RD3 allows one home for every 3,000 square feet of lot area, rounded down.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd4.density
+    title: RD4 density - one unit per 4,000 sq ft
+    applies_to: {zones: [RD4]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 4000, dwelling_type: multiple dwelling}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: RD4 allows one home for every 4,000 square feet of lot area, rounded down.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd5.density
+    title: RD5 density - one unit per 5,000 sq ft
+    applies_to: {zones: [RD5]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 5000, dwelling_type: multiple dwelling}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: RD5 allows one home for every 5,000 square feet of lot area, rounded down.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd6.density
+    title: RD6 density - one unit per 6,000 sq ft
+    applies_to: {zones: [RD6]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 6000, dwelling_type: multiple dwelling}
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: RD6 allows one home for every 6,000 square feet of lot area, rounded down.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd.front_yard
+    title: RD front yard
+    applies_to: {zones: *rd_family}
+    category: setback
+    check: min_setback
+    params: {yard: front, min_ft: 15, prevailing_setback: true}
+    citation: {code: LAMC, section: "12.09.1 C.1", title: "RD Zone - Front Yard", url: *lamc_url}
+    explanation: Buildings must sit at least 15 feet back from the front property line; the block's prevailing setback may govern.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: rd.side_yard.rd1_5_rd2
+    title: RD1.5 / RD2 side yards
+    applies_to: {zones: [RD1.5, RD2]}
+    category: setback
+    check: min_setback
+    params: {yard: side, min_ft: 5, per_story_above_2nd_ft: 1, per_story_cap_ft: 16}
+    citation: {code: LAMC, section: "12.09.1 C.2", title: "RD Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard must be at least 5 feet, plus one foot per story above the second (never more than 16 feet is required).
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Verify whether RD1.5 / RD2 share the 5 ft R2 standard or use the larger RD3-RD6 value.
+
+  - id: rd.side_yard.rd3_rd6
+    title: RD3 - RD6 side yards
+    applies_to: {zones: [RD3, RD4, RD5, RD6]}
+    category: setback
+    check: min_setback
+    params: {yard: side, min_ft: 6, per_story_above_2nd_ft: 1, per_story_cap_ft: 16}
+    citation: {code: LAMC, section: "12.09.1 C.2", title: "RD Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard must be at least 6 feet, plus one foot per story above the second (never more than 16 feet is required).
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: 6 ft is from memory; verify per RD suffix.
+
+  - id: rd.rear_yard
+    title: RD rear yard
+    applies_to: {zones: *rd_family}
+    category: setback
+    check: min_setback
+    params: {yard: rear, min_ft: 15}
+    citation: {code: LAMC, section: "12.09.1 C.3", title: "RD Zone - Rear Yard", url: *lamc_url}
+    explanation: Buildings must stay at least 15 feet from the rear property line.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  # ========================================================================= R3 (12.10)
+  - id: r3.lot_area
+    title: R3 minimum lot area and width
+    applies_to: {zones: [R3]}
+    category: lot
+    check: min_lot_area
+    params: {min_lot_area_sqft: 5000, min_lot_width_ft: 50}
+    citation: {code: LAMC, section: "12.10 C.4", title: "R3 Multiple Dwelling Zone - Lot Area", url: *lamc_url}
+    explanation: A new R3 lot must be at least 5,000 square feet and 50 feet wide.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r3.density
+    title: R3 density - one unit per 800 sq ft
+    applies_to: {zones: [R3]}
+    category: density
+    check: max_density
+    params: {lot_area_per_unit_sqft: 800, dwelling_type: multiple dwelling}
+    citation: {code: LAMC, section: "12.10 C.4", title: "R3 Multiple Dwelling Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    explanation: R3 allows one home for every 800 square feet of lot area, rounded down - a 6,000 sq ft lot gets 7 units before any density bonus.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: High confidence (800 sq ft per unit). State density bonus law and TOC incentives can add units; not modelled.
+
+  - id: r3.front_yard
+    title: R3 front yard
+    applies_to: {zones: [R3]}
+    category: setback
+    check: min_setback
+    params: {yard: front, min_ft: 15, prevailing_setback: true}
+    citation: {code: LAMC, section: "12.10 C.1", title: "R3 Multiple Dwelling Zone - Front Yard", url: *lamc_url}
+    explanation: Buildings must sit at least 15 feet back from the front property line; the block's prevailing setback may govern.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r3.side_yard
+    title: R3 side yards
+    applies_to: {zones: [R3]}
+    category: setback
+    check: min_setback
+    params: {yard: side, min_ft: 5, per_story_above_2nd_ft: 1, per_story_cap_ft: 16}
+    citation: {code: LAMC, section: "12.10 C.2", title: "R3 Multiple Dwelling Zone - Side Yards", url: *lamc_url}
+    explanation: Each side yard must be at least 5 feet, plus one foot per story above the second; never more than 16 feet is required.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  - id: r3.rear_yard
+    title: R3 rear yard
+    applies_to: {zones: [R3]}
+    category: setback
+    check: min_setback
+    params: {yard: rear, min_ft: 15}
+    citation: {code: LAMC, section: "12.10 C.3", title: "R3 Multiple Dwelling Zone - Rear Yard", url: *lamc_url}
+    explanation: Buildings must stay at least 15 feet from the rear property line.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+
+  # ========================================================================= Multi-family height and FAR by height district (12.21.1 A.1)
+  - id: hd.height.multi_family
+    title: Multi-family zone height limit by height district
+    applies_to: {zones: *multi_family}
+    category: height
+    check: max_height
+    params:
+      by_height_district:
+        "1": {height_ft: 45}
+        "1L": {height_ft: 75, max_stories: 6}
+        "1VL": {height_ft: 45, max_stories: 3}
+        "1XL": {height_ft: 30, max_stories: 2}
+        "1SS": {height_ft: 30}
+        "2": {height_ft: null, note: "No numeric height limit in Height District 2; floor area ratio (6:1) governs"}
+        "3": {height_ft: null, note: "No numeric height limit in Height District 3; floor area ratio (10:1) governs"}
+        "4": {height_ft: null, note: "No numeric height limit in Height District 4; floor area ratio (13:1) governs"}
+    citation: {code: LAMC, section: "12.21.1 A.1", title: "Height of Buildings or Structures - Height Districts", url: *lamc_url}
+    explanation: The number after the dash in your zone (for example the "1" in R3-1) is the height district. In Height District 1 an apartment building may be up to 45 feet; 1VL caps it at 45 feet and 3 stories, 1XL at 30 feet and 2 stories, and 1L allows 75 feet and 6 stories. A "D" after the number means a site-specific development limitation that may lower these figures.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Values from memory of 12.21.1 A.1; verify each district, whether HD 1 also carries a 3-story limit for R zones, and the 1SS figure.
+
+  - id: hd.far.multi_family
+    title: Multi-family zone floor area ratio by height district
+    applies_to: {zones: *multi_family}
+    category: floor_area
+    check: max_rfa_ratio
+    params:
+      basis: buildable_area
+      by_height_district:
+        "1": {far: 3.0}
+        "1L": {far: 3.0}
+        "1VL": {far: 3.0}
+        "1XL": {far: 3.0}
+        "1SS": {far: 3.0}
+        "2": {far: 6.0}
+        "3": {far: 10.0}
+        "4": {far: 13.0}
+        default: {far: 3.0}
+    citation: {code: LAMC, section: "12.21.1 A.1", title: "Height of Buildings or Structures - Floor Area Ratio by Height District", url: *lamc_url}
+    explanation: The total floor area may not exceed a multiple of the buildable area of the lot (the lot minus required yards) set by the height district - three times in Height District 1 (and its L / VL / XL / SS variants), six times in Height District 2, ten times in 3 and thirteen times in 4.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Ratios (3:1 / 6:1 / 10:1 / 13:1) are from memory of 12.21.1 A.1 and need verification; a missing height district falls back to the HD 1 figure. A "D" limitation may lower the FAR below the table.
+
+  # ========================================================================= Open space (12.21 G)
+  - id: open_space.six_plus_units
+    title: Usable open space for buildings with six or more units
+    applies_to: {zones: *multi_family}
+    category: open_space
+    check: min_open_space
+    params:
+      min_units: 6
+      per_unit_sqft: {lt3: 100, eq3: 125, gt3: 175}
+    citation: {code: LAMC, section: "12.21 G.2", title: "Open Space Requirements for Six or More Residential Units", url: *lamc_url}
+    explanation: Buildings with six or more homes must provide usable open space - 100 square feet for each unit with fewer than three habitable rooms, 125 for units with three, and 175 for larger units. Part of it may be common courtyards or roof decks; part may be private balconies.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: High confidence on 100 / 125 / 175. 12.21 G also limits how much may be private vs common and requires landscaping and trees; not modelled.
+
+  # ========================================================================= Parking (12.21 A.4) and AB 2097
+  - id: parking.single_family
+    title: Single-family dwelling parking
+    applies_to: {zones: *single_family}
+    category: parking
+    check: min_parking
+    params: {spaces_per_dwelling: 2, covered: true, ab2097_transit_exemption: true}
+    citation: {code: LAMC, section: "12.21 A.4(a)", title: "Off-Street Automobile Parking Requirements - Dwelling Units", url: *lamc_url}
+    explanation: A single-family house needs two covered parking spaces (a garage or carport). Within half a mile of a major transit stop, state law (AB 2097) says the City cannot require any minimum.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: High confidence on 2 covered spaces. Hillside lots on substandard streets may require additional spaces (12.21 A.4(a) / 12.21 C.10); not modelled.
+
+  - id: parking.multi_family
+    title: Multi-family dwelling parking by habitable rooms
+    applies_to: {zones: *multi_family}
+    category: parking
+    check: min_parking
+    params:
+      per_unit_by_habitable_rooms: {lt3: 1, eq3: 1.5, gt3: 2}
+      ab2097_transit_exemption: true
+    citation: {code: LAMC, section: "12.21 A.4(a)", title: "Off-Street Automobile Parking Requirements - Dwelling Units", url: *lamc_url}
+    explanation: Apartments need one parking space per unit with fewer than three habitable rooms, one and a half per unit with three, and two per larger unit. Within half a mile of a major transit stop, AB 2097 removes the minimum.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Habitable rooms exclude kitchens and bathrooms. Density-bonus and TOC projects have their own reduced ratios.
+
+  - id: parking.ab2097
+    title: AB 2097 - no parking minimum near major transit
+    applies_to: {zones: *all_residential, near_major_transit: true}
+    category: informational
+    check: informational
+    params:
+      key: ab2097_parking
+      summary: Within 1/2 mile of a major transit stop the City may not impose minimum parking (Gov. Code 65863.2, AB 2097, effective 2023-01-01); LADBS may still require ADA / EV-ready spaces where parking is provided.
+    citation: {code: Gov. Code, section: "65863.2", title: "Minimum automobile parking requirements near transit (AB 2097)", url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65863.2"}
+    explanation: This site is within half a mile of a major transit stop, so the LAMC parking minimums shown elsewhere cannot be enforced. You may still build parking if you want it.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Whether a stop is a "major transit stop" follows Pub. Resources Code 21064.3; the geo layer drives near_major_transit.
+
+  # ========================================================================= ADU (LAMC 12.22 A.33 / Gov. Code 66310-66342: ADUs 66314-66332, JADUs 66333-66339)
+  - id: adu.state_standards
+    title: Accessory dwelling unit allowances
+    applies_to: {zones: *all_residential}
+    category: adu
+    check: adu_allowance
+    params:
+      max_detached_sqft: 1200
+      by_right_sqft: 800
+      max_height_ft: 16
+      max_height_near_transit_ft: 18
+      max_height_attached_ft: 25
+      side_rear_setback_ft: 4
+      jadu_max_sqft: 500
+      no_parking_near_transit: true
+    citation: {code: LAMC, section: "12.22 A.33", title: "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)", url: *lamc_url}
+    explanation: Any lot with a house (or apartments) may add an accessory dwelling unit. A detached ADU of up to 1,200 square feet is allowed, and the City must allow an 800 square foot ADU even if it exceeds the lot's floor-area or coverage limit. Detached ADUs may be 16 feet tall (18 feet within half a mile of major transit or on a multistory apartment lot), need only 4-foot side and rear setbacks, and need no parking near transit. A junior ADU of up to 500 square feet can be carved out of the house.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).
+
+  # ========================================================================= SB 9 (Gov. Code 65852.21 / 66411.7)
+  - id: sb9.single_family
+    title: SB 9 two-unit development and urban lot split
+    applies_to: {zones: *single_family}
+    category: sb9
+    check: informational
+    params:
+      key: sb9_summary
+      summary: SB 9 lets eligible single-family lots add a second primary unit and/or split into two lots (each at least 40% of the original and 1,200 sq ft), ministerially, with 4 ft side and rear setbacks; the City must allow at least two units of 800 sq ft each regardless of its floor-area, coverage or setback limits.
+      protected_unit_sqft: 800
+      side_rear_setback_ft: 4
+      lot_split_min_pct: 40
+      lot_split_min_lot_sqft: 1200
+      owner_occupancy_years: 3
+      exclusions:
+        - historic district (HPOZ) or designated historic resource
+        - very high fire hazard severity zone unless mitigation standards are met
+        - earthquake fault zone (Alquist-Priolo) unless standards are met
+        - 100-year floodplain / floodway without required certification
+        - prime farmland, wetlands, conservation easements, protected habitat, hazardous waste sites
+        - demolition or alteration of rent-controlled, deed-restricted affordable or recently tenant-occupied housing (65852.21(a)(3))
+        - parcel where housing was withdrawn from rent under the Ellis Act (Gov. Code 7060 et seq.) within the last 15 years (65852.21(a)(4); 66411.7(a)(3)(D))
+        - two-unit development that demolishes more than 25% of the existing exterior structural walls, unless a local ordinance allows it or the site was not tenant-occupied in the last three years (65852.21(a)(5); does not apply to the lot split itself)
+    citation: {code: Gov. Code, section: "65852.21 / 66411.7", title: "Two-unit housing developments and urban lot splits (SB 9, 2021; amended by SB 450, 2024)", url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65852.21"}
+    explanation: In a single-family zone, state law (SB 9) lets you build a second home and/or split your lot in two without a public hearing, so long as the parcel is not in a historic district, a very high fire hazard zone (unless mitigated), an earthquake fault zone (unless standards are met) or another excluded area, and you do not demolish protected rental housing (including homes taken off the rental market under the Ellis Act in the last 15 years, or more than a quarter of an existing building's exterior walls unless the City allows it or no tenant lived there in the last three years). The City must allow each new unit to be at least 800 square feet - even if that exceeds the lot's floor-area or coverage limit - and may require no more than 4-foot side and rear setbacks; if you split the lot you must intend to live in one of the homes for three years.
+    effective_date: 2025-01-01
+    review_status: needs_verification
+    notes: Los Angeles implements SB 9 through City Planning memoranda rather than a codified LAMC section; LADBS and HPOZ staff review eligibility. Site exclusions are cross-referenced to Gov. Code 65913.4(a)(6); the housing-protection items come from 65852.21(a)(3)-(5). Statute numbering follows the SB 450 (2024) text from memory and needs verification.
