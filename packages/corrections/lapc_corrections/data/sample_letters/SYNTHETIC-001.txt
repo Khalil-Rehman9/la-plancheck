@@ -1,0 +1,41 @@
+SYNTHETIC EXAMPLE - NOT A REAL LADBS CORRECTION LETTER
+This letter was invented for the la-plancheck test suite. The address, APN, permit number and
+names below are fictitious. Only LAMC section numbers are real references.
+
+Department of Building and Safety - Zoning Plan Check Corrections (synthetic)
+Project address: 0000 Synthetic Example Street, Los Angeles, CA 90000
+APN: 0000-000-000
+Permit application: 24010-10000-00001
+Applicant: Jane Example
+Owner: John Sample
+Phone: (213) 555-0100   Email: jane.example@example.invalid
+Project: Second-story addition to an existing single-family dwelling, R1-1 zone, Hillside Area
+
+Please address the following zoning items and resubmit the corrected sheets.
+
+1. Dimension all yards from the property lines to the nearest building wall, eaves and
+   projections on the site plan, including the side yards of the addition, per LAMC 12.08 C.2.
+
+2. Show the height datum and the maximum building height on all elevations and dimension the
+   highest ridge; the single-family height limit depends on the roof type per LAMC 12.21.1 A.1
+   and the grade definition of LAMC 12.03.
+
+3. Provide a Residential Floor Area calculation table per floor including covered porches,
+   patios and the garage area over 400 sq ft per the LAMC 12.03 definition of Residential
+   Floor Area.
+
+4. Show the required and provided parking count on the site plan with the calculation
+   (two covered spaces for the single-family dwelling) per LAMC 12.21 A.4(a).
+
+5. Dimension every parking stall and the back-up aisle on the garage plan per LAMC 12.21 A.5.
+
+6. The site is in the Hillside Area. Provide a Baseline Hillside Ordinance slope analysis map
+   prepared from a topographic survey showing the slope bands and the residential floor area by
+   band per LAMC 12.21 C.10(b).
+
+7. Provide the zoning information on the cover sheet (zone, height district, Hillside Area,
+   lot area, lot dimensions, legal description) and attach the ZIMAS parcel report, as required
+   for the zoning review under LAMC 12.26.
+
+End of corrections.
+Plan check engineer: A. Fictional, (213) 555-0199

@@ -23,6 +23,13 @@ apps/web/next-env.d.ts
 # Data downloads (re-created by `make seed`)
 data/raw/
 data/cache/
+# Phase 2: uploaded drawings, job artefacts, the dev-lite SQLite app database, generated
+# synthetic benchmark sets and real (private) benchmark sets
+data/uploads/
+data/*.sqlite3
+benchmarks/synthetic/
+benchmarks/real/
+benchmarks/reports/
 
 # OS / editor
 .DS_Store

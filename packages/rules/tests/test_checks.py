@@ -483,3 +483,129 @@ def test_informational_is_not_applicable():
     result = get_check("informational")({"summary": "just text"}, {})
     assert result.status == "not_applicable"
     assert result.message == "just text"
+
+
+# ----------------------------------------------------------------------------- Phase 2 branches
+@pytest.mark.parametrize(
+    "facts,status,limit",
+    [
+        (
+            {
+                "height_district": "1",
+                "proposed_height_ft": 32,
+                "roof_slope_pct": 30,
+                "height_datum": "grade",
+            },
+            "pass",
+            33,
+        ),
+        (
+            {"height_district": "1", "proposed_height_ft": 34, "height_datum": "datum"},
+            "fail",
+            33,
+        ),
+        (
+            {
+                "height_district": "1",
+                "proposed_height_ft": 32,
+                "roof_slope_pct": 30,
+                "height_datum": "unknown",
+            },
+            "needs_info",
+            33,
+        ),
+        ({"height_district": "1", "height_datum": "unknown"}, "needs_info", 33),  # no height either
+        (
+            {"height_district": "2", "proposed_height_ft": 90, "height_datum": "unknown"},
+            "not_applicable",
+            None,
+        ),  # no numeric limit: the datum does not matter
+    ],
+)
+def test_max_height_datum(facts, status, limit):
+    result = get_check("max_height")(BMO, facts)
+    assert result.status == status, result.message
+    assert result.limit == limit
+
+
+def test_max_height_unknown_datum_message_asks_for_the_datum():
+    result = get_check("max_height")(
+        BMO, {"height_district": "1", "proposed_height_ft": 34.5, "height_datum": "unknown"}
+    )
+    assert result.status == "needs_info"
+    assert result.measured == 34.5
+    assert "datum" in result.message
+    assert "34.5 ft" in result.message
+    assert "33 ft" in result.message
+
+
+UNCOVERED_SF = {"spaces_per_dwelling": 2, "ab2097_transit_exemption": True}
+
+
+@pytest.mark.parametrize(
+    "params,facts,status,measured,limit",
+    [
+        (SF, {"parking_spaces": 2, "parking_covered": 2}, "pass", 2, 2),
+        (SF, {"parking_spaces": 3, "parking_covered": 1}, "fail", 1, 2),  # total ok, covered short
+        (SF, {"parking_spaces": 2, "parking_covered": 0}, "fail", 0, 2),
+        (SF, {"parking_covered": 2}, "pass", 2, 2),  # covered spaces are spaces
+        (SF, {"parking_covered": 1}, "fail", 1, 2),
+        (SF, {"parking_spaces": 1, "parking_covered": 2}, "fail", 1, 2),  # total short
+        (SF, {"parking_covered": 0, "near_major_transit": True}, "not_applicable", None, 0),
+        (
+            UNCOVERED_SF,
+            {"parking_spaces": 2, "parking_covered": 0},
+            "pass",
+            2,
+            2,
+        ),  # rule not covered
+        (UNCOVERED_SF, {"parking_covered": 2}, "needs_info", None, 2),  # total still required
+    ],
+)
+def test_min_parking_covered(params, facts, status, measured, limit):
+    result = get_check("min_parking")(params, facts)
+    assert result.status == status, result.message
+    assert result.measured == measured
+    assert result.limit == limit
+
+
+def test_min_parking_covered_shortfall_message_says_covered():
+    result = get_check("min_parking")(SF, {"parking_spaces": 2, "parking_covered": 1})
+    assert result.status == "fail"
+    assert "1 covered parking space(s) is below the required 2 covered" in result.message
+    assert "AB 2097" in result.message  # transit still unknown
+
+
+def test_min_parking_pass_message_unchanged_with_covered_fact():
+    with_covered = get_check("min_parking")(SF, {"parking_spaces": 2, "parking_covered": 2})
+    without = get_check("min_parking")(SF, {"parking_spaces": 2})
+    assert with_covered.message == without.message
+
+
+@pytest.mark.parametrize(
+    "facts,status",
+    [
+        ({"adu_present": False}, "not_applicable"),
+        (
+            {"adu_present": False, "adu_type": "detached", "adu_floor_area_sqft": 900},
+            "not_applicable",
+        ),
+        ({}, "not_applicable"),  # nothing about an ADU at all
+        ({"stories": 2, "near_major_transit": True}, "not_applicable"),
+        ({"adu_present": None, "adu_type": None}, "not_applicable"),
+        ({"adu_present": True}, "needs_info"),
+        ({"adu_type": "detached"}, "needs_info"),
+        ({"adu_present": True, "adu_type": "jadu", "adu_floor_area_sqft": 450}, "pass"),
+        ({"adu_present": True, "adu_type": "detached", "adu_floor_area_sqft": 1250}, "fail"),
+        ({"adu_floor_area_sqft": 800}, "pass"),  # area alone implies an ADU (detached rules)
+    ],
+)
+def test_adu_allowance_presence(facts, status):
+    result = get_check("adu_allowance")(ADU, facts)
+    assert result.status == status, result.message
+
+
+def test_adu_allowance_absent_message():
+    result = get_check("adu_allowance")(ADU, {"adu_present": False})
+    assert result.message == "No ADU proposed on the drawings."
+    assert result.measured is None and result.limit is None

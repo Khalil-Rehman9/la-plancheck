@@ -13,6 +13,21 @@ units_by_habitable_rooms {lt3, eq3, gt3}, open_space_sqft, parking_spaces, near_
 adu_type (detached|attached|jadu), adu_floor_area_sqft, adu_height_ft, adu_side_setback_ft,
 adu_rear_setback_ft``.
 
+Phase 2 (drawing-set) additions:
+
+* ``height_datum`` (``grade|datum|unknown``): what the stated building height is measured from.
+  ``max_height`` returns ``needs_info`` while it is ``unknown`` instead of comparing a number whose
+  basis is unclear.
+* ``parking_covered``: covered spaces on the plans. ``min_parking`` compares it with the
+  requirement when the rule has ``covered: true`` (LAMC 12.21 A.4(a) single-family spaces must be
+  covered) and fails when fewer covered spaces than required are shown.
+* ``adu_present`` (bool): whether the drawings show an ADU / JADU at all. ``adu_allowance`` is
+  ``not_applicable`` when it is ``False`` or when none of ``adu_present``, ``adu_type``,
+  ``adu_floor_area_sqft`` is present (no ADU proposed), so a proposal without ADU facts is never
+  asked for ADU dimensions.
+
+The full shared vocabulary with labels and units is ``lapc_rules.findings.FACT_SPECS``.
+
 The ``rule_id`` of the returned result is filled in by :func:`lapc_rules.envelope.run_check`.
 """
 
@@ -92,6 +107,18 @@ def check_max_height(params: Params, facts: Facts) -> CheckResult:
             message=entry.get("note", "No numeric height limit applies; floor area ratio governs."),
         )
     measured = _num(facts, "proposed_height_ft")
+    if facts.get("height_datum") == "unknown":
+        return CheckResult(
+            status="needs_info",
+            measured=measured,
+            limit=limit,
+            message=(
+                "Height datum unknown: state whether the building height"
+                + (f" of {fmt(measured, 'ft')}" if measured is not None else "")
+                + " is measured from grade or from a datum plane before it is compared with the "
+                f"{fmt(limit, 'ft')} limit."
+            ),
+        )
     if measured is None:
         return _needs_info("proposed_height_ft", limit)
     flat_limit = entry.get("flat_roof_height_ft")
@@ -586,13 +613,25 @@ def check_min_parking(params: Params, facts: Facts) -> CheckResult:
     if required is None:
         return _needs_info(text)
     provided = _num(facts, "parking_spaces")
-    if provided is None:
-        return _needs_info("parking_spaces", required)
+    covered = _num(facts, "parking_covered") if params.get("covered") else None
     suffix = (
         " Confirm whether the site is within 1/2 mile of a major transit stop (AB 2097 would remove the minimum)."
         if near_transit is None and params.get("ab2097_transit_exemption")
         else ""
     )
+    if covered is not None:
+        if covered < required:
+            return CheckResult(
+                status="fail",
+                measured=covered,
+                limit=required,
+                message=f"{fmt(covered)} covered parking space(s) is below the required "
+                f"{fmt(required)} covered ({text}).{suffix}",
+            )
+        if provided is None:
+            provided = covered  # covered spaces are parking spaces; no total was stated
+    if provided is None:
+        return _needs_info("parking_spaces", required)
     if provided < required:
         return CheckResult(
             status="fail",
@@ -628,7 +667,18 @@ def adu_height_limit(
 
 @register_check("adu_allowance")
 def check_adu_allowance(params: Params, facts: Facts) -> CheckResult:
-    """Check an ADU / JADU proposal against state-minimum allowances (size, height, setbacks)."""
+    """Check an ADU / JADU proposal against state-minimum allowances (size, height, setbacks).
+
+    ``not_applicable`` when the drawings show no ADU: ``adu_present`` is ``False``, or none of
+    ``adu_present`` / ``adu_type`` / ``adu_floor_area_sqft`` is present. Otherwise the floor area
+    (and type) are required and the stated height and setbacks are compared when present.
+    """
+    adu_present = facts.get("adu_present")
+    no_adu_facts = all(
+        facts.get(key) is None for key in ("adu_present", "adu_type", "adu_floor_area_sqft")
+    )
+    if adu_present is False or no_adu_facts:
+        return CheckResult(status="not_applicable", message="No ADU proposed on the drawings.")
     adu_type = facts.get("adu_type")
     area = _num(facts, "adu_floor_area_sqft")
     if area is None:

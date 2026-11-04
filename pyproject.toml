@@ -7,6 +7,8 @@ dependencies = [
   "lapc-api",
   "lapc-rules",
   "lapc-geo",
+  "lapc-extract",
+  "lapc-corrections",
 ]
 
 [dependency-groups]
@@ -18,19 +20,28 @@ dev = [
 ]
 
 [tool.uv.workspace]
-members = ["apps/api", "packages/rules", "packages/geo"]
+members = ["apps/api", "packages/rules", "packages/geo", "packages/extract", "packages/corrections"]
 
 [tool.uv.sources]
 lapc-api = { workspace = true }
 lapc-rules = { workspace = true }
 lapc-geo = { workspace = true }
+lapc-extract = { workspace = true }
+lapc-corrections = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["apps/api/tests", "packages/rules/tests", "packages/geo/tests"]
+testpaths = [
+  "apps/api/tests",
+  "packages/rules/tests",
+  "packages/geo/tests",
+  "packages/extract/tests",
+  "packages/corrections/tests",
+]
 asyncio_mode = "auto"
 markers = [
   "live: hits real network services (GeoHub, Census, Anthropic); skipped unless LAPC_LIVE=1",
   "postgis: requires a PostGIS database at DATABASE_URL; skipped when unreachable",
+  "redis: requires Redis at REDIS_URL (Celery-mode job tests); skipped when unreachable",
 ]
 filterwarnings = ["ignore::DeprecationWarning"]
 
@@ -44,4 +55,4 @@ select = ["E", "F", "I", "B", "UP", "W"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["lapc_api", "lapc_rules", "lapc_geo"]
+known-first-party = ["lapc_api", "lapc_rules", "lapc_geo", "lapc_extract", "lapc_corrections"]
