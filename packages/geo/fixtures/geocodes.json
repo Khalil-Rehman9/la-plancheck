@@ -1,0 +1,27 @@
+{
+  "recorded_at": null,
+  "note": "Hand-entered approximate coordinates (WGS84) for the three test sites, used by FixtureGeocoder. Keys are matched after normalize_address(). Replaced by `make record-fixtures`.",
+  "geocodes": {
+    "605 S Irving Blvd, Los Angeles, CA 90005": {
+      "lon": -118.3185,
+      "lat": 34.0652,
+      "matched_address": "605 S IRVING BLVD, LOS ANGELES, CA, 90005",
+      "geocoder": "fixture",
+      "recorded_at": null
+    },
+    "2607 Glendower Ave, Los Angeles, CA 90027": {
+      "lon": -118.2935,
+      "lat": 34.1163,
+      "matched_address": "2607 GLENDOWER AVE, LOS ANGELES, CA, 90027",
+      "geocoder": "fixture",
+      "recorded_at": null
+    },
+    "2509 Ocean Front Walk, Los Angeles, CA 90291": {
+      "lon": -118.478,
+      "lat": 33.985,
+      "matched_address": "2509 OCEAN FRONT WALK, VENICE, CA, 90291",
+      "geocoder": "fixture",
+      "recorded_at": null
+    }
+  }
+}

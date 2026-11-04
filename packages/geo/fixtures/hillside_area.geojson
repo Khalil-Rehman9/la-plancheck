@@ -1,0 +1,44 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "hillside_area",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Hillside_Area/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "HILLSIDE": "Yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.2835602,
+       34.1120801
+      ],
+      [
+       -118.2836161,
+       34.1285672
+      ],
+      [
+       -118.3034418,
+       34.1285191
+      ],
+      [
+       -118.303382,
+       34.112032
+      ],
+      [
+       -118.2835602,
+       34.1120801
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

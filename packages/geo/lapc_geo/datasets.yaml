@@ -1,0 +1,456 @@
+# la-plancheck dataset catalogue (lapc_geo).
+#
+# One entry per GIS layer the pre-check uses. Table geo.<key>, fixture file fixtures/<key>.geojson.
+#
+# IMPORTANT: every `service_url` below was written from the authors' knowledge of the LA GeoHub /
+# LA County eGIS / CGS / FEMA portals and could NOT be reached from the build environment (GeoHub,
+# ArcGIS Online and the State/County servers are blocked there). They are therefore all marked
+# `service_url_verified: false`. Run `python -m lapc_geo.catalog --verify --discover` from a machine
+# with internet access: it hits each URL with `f=pjson`, checks the fields listed under `fields`,
+# and on failure searches the GeoHub Hub API / ArcGIS Online with `search_terms` and proposes a
+# corrected URL in a report. It never rewrites this file silently.
+#
+# Licence text: GeoHub datasets are published under the City of Los Angeles open data terms
+# (geohub.lacity.org/pages/terms-of-use); CAL FIRE and CGS data are State of California public
+# records; LA County Assessor parcel data is published through the County eGIS hub under the
+# County's own terms of use. Where we were not certain of the exact wording we say so in `license`.
+#
+# redistribution: ok           -> may be bundled in fixtures and shipped
+#                 attribution  -> may be shipped, must credit publisher
+#                 runtime_only -> query at runtime / keep in our own PostGIS, do not redistribute files
+
+datasets:
+  - key: zoning
+    title: Zoning (City of Los Angeles)
+    publisher: Los Angeles City Planning via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::zoning
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Zoning/FeatureServer/0
+    alternate_service_urls:
+      - https://maps.lacity.org/lahub/rest/services/Zoning/MapServer/0
+    service_url_verified: false
+    search_terms: ["Zoning", "Zoning City of Los Angeles", "ZIMAS zoning"]
+    geometry: polygon
+    fields:
+      zone_string: ZONE_CMPLT
+      zone_class: ZONE_CLASS
+      height_district: HEIGHT_DIST
+      zone_summary: ZONE_SMRY
+    role: zoning
+    flag_key: null
+    license: "City of Los Angeles GeoHub Terms of Use (open data; attribution to Los Angeles City Planning requested). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: weekly
+    notes: >
+      The same zoning polygons that back ZIMAS. ZONE_CMPLT is the full zone string (e.g. "[Q]R1-1-HCR").
+      The HCR, RIO, CDO, O, etc. suffixes live inside ZONE_CMPLT, which is why the `hcr` entry below is
+      derived from this layer rather than loaded separately.
+
+  - key: parcels
+    title: LA County Assessor Parcels
+    publisher: Los Angeles County Office of the Assessor via LA County eGIS (republished on LA GeoHub as "LA County Parcels")
+    portal_url: https://egis-lacounty.hub.arcgis.com/datasets/lacounty::la-county-parcels
+    service_url: https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0
+    alternate_service_urls:
+      - https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/LACounty_Parcels/FeatureServer/0
+      - https://geohub.lacity.org/datasets/lacounty::la-county-parcels
+    service_url_verified: false
+    search_terms: ["LA County Parcels", "Assessor Parcels", "LACounty_Parcel"]
+    geometry: polygon
+    fields:
+      ain: AIN
+      apn: APN
+      situs_address: SitusFullAddress
+      use_type: UseType
+      use_description: UseDescription
+      lot_area_sqft: Shape_Area
+    role: parcels
+    flag_key: null
+    license: "LA County eGIS / Assessor terms of use (public parcel boundaries; the County asks for attribution and disclaims accuracy). Exact wording unverified from this environment; treat as attribution-required and do not redistribute bulk extracts."
+    redistribution: runtime_only
+    refresh: monthly
+    notes: >
+      ~2.4M polygons county-wide; the loader clips to the City boundary bbox and then keeps only
+      features that ST_Intersects the City boundary. Shape_Area is in the service's native SR
+      (US survey feet when served from the County's EPSG:2229 MapServer); the store cross-checks it
+      against the EPSG:2229 geometry area and falls back to geometry when they disagree by >25%.
+
+  - key: city_boundary
+    title: City Boundary of Los Angeles
+    publisher: City of Los Angeles Bureau of Engineering via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::city-boundary-of-los-angeles
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/City_Boundary_of_Los_Angeles/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["City Boundary of Los Angeles", "City Boundary"]
+    geometry: polygon
+    fields:
+      name: CITY
+    role: boundary
+    flag_key: city_boundary
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: Used to decide OutsideCityOfLA and to clip the parcel load.
+
+  - key: hillside_area
+    title: Hillside Area (LAMC 12.03)
+    publisher: Los Angeles City Planning via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::hillside-area
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Hillside_Area/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Hillside Area", "Hillside Ordinance", "Baseline Hillside"]
+    geometry: polygon
+    fields:
+      name: HILLSIDE
+    role: overlay
+    flag_key: hillside_area
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: >
+      The "Hillside Area" definition layer referenced by LAMC 12.03; triggers the Baseline Hillside
+      Ordinance (LAMC 12.21 C.10) for single-family zones.
+
+  - key: hcr
+    title: Hillside Construction Regulation (HCR) district
+    publisher: Los Angeles City Planning (derived from the zoning layer)
+    portal_url: https://geohub.lacity.org/datasets/lahub::zoning
+    service_url: null
+    service_url_verified: false
+    search_terms: ["Hillside Construction Regulation", "HCR supplemental use district"]
+    geometry: derived
+    fields: {}
+    role: overlay
+    flag_key: hcr
+    license: "Derived from the City zoning layer (see `zoning`)."
+    redistribution: attribution
+    refresh: weekly
+    derived_from: zoning
+    notes: >
+      DERIVED FLAG. There is no separate HCR polygon layer: the HCR supplemental use district
+      (LAMC 13.20) appears as the "-HCR" suffix in ZONE_CMPLT. lookup_site() sets this flag from the
+      parcel's zoning hits; nothing is downloaded or loaded for this entry.
+
+  - key: vhfhsz
+    title: Very High Fire Hazard Severity Zone
+    publisher: Los Angeles Fire Department / CAL FIRE via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::very-high-fire-hazard-severity-zones
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Very_High_Fire_Hazard_Severity_Zones/FeatureServer/0
+    alternate_service_urls:
+      - https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/FHSZ_LRA_Recommended_2024/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Very High Fire Hazard Severity Zone", "VHFHSZ", "Fire Hazard Severity Zones LRA"]
+    geometry: polygon
+    fields:
+      name: HAZ_CLASS
+    role: hazard
+    flag_key: vhfhsz
+    license: "City layer: City of Los Angeles GeoHub Terms of Use. CAL FIRE FHSZ (Local Responsibility Area) maps are State of California public records. Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: >
+      The City layer mirrors the CAL FIRE LRA recommendation adopted by LAFD. CAL FIRE republished
+      LRA maps in 2025; re-verify which vintage the City layer carries after `--verify`.
+
+  - key: alquist_priolo
+    title: Alquist-Priolo Earthquake Fault Zones
+    publisher: California Geological Survey (republished on LA GeoHub)
+    portal_url: https://geohub.lacity.org/datasets/lahub::alquist-priolo-fault-zones
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Alquist_Priolo_Fault_Zones/FeatureServer/0
+    alternate_service_urls:
+      - https://gis.conservation.ca.gov/server/rest/services/CGS_Earthquake_Hazard_Zones/MapServer/0
+    service_url_verified: false
+    search_terms: ["Alquist-Priolo", "Earthquake Fault Zones", "CGS Earthquake Hazard Zones"]
+    geometry: polygon
+    fields:
+      name: NAME
+    role: hazard
+    flag_key: alquist_priolo
+    license: "California Geological Survey data are State of California public records (CGS asks for citation). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: Fault-rupture hazard; triggers a geologic investigation under the Alquist-Priolo Act (PRC 2621 et seq.).
+
+  - key: fault_rupture_study_area
+    title: Fault Rupture Study Areas (City of Los Angeles)
+    publisher: Los Angeles City Planning / LADBS via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::fault-rupture-study-area
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Fault_Rupture_Study_Area/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Fault Rupture Study Area", "Preliminary Fault Rupture Study Area"]
+    geometry: polygon
+    fields:
+      name: NAME
+    role: hazard
+    flag_key: fault_rupture_study_area
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: City-designated study areas (LADBS Information Bulletin P/BC 2020-xx) outside the State AP zones.
+
+  - key: liquefaction
+    title: Liquefaction Zones (Seismic Hazard Zones)
+    publisher: California Geological Survey (republished on LA GeoHub)
+    portal_url: https://geohub.lacity.org/datasets/lahub::liquefaction-areas
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Liquefaction_Areas/FeatureServer/0
+    alternate_service_urls:
+      - https://gis.conservation.ca.gov/server/rest/services/CGS_Earthquake_Hazard_Zones/MapServer/1
+    service_url_verified: false
+    search_terms: ["Liquefaction", "Seismic Hazard Zones liquefaction"]
+    geometry: polygon
+    fields:
+      name: ZONE
+    role: hazard
+    flag_key: liquefaction
+    license: "California Geological Survey Seismic Hazard Zone maps are State of California public records. Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: Seismic Hazards Mapping Act (PRC 2690 et seq.) liquefaction zones of required investigation.
+
+  - key: landslide
+    title: Landslide Zones (Seismic Hazard Zones)
+    publisher: California Geological Survey (republished on LA GeoHub)
+    portal_url: https://geohub.lacity.org/datasets/lahub::landslide-areas
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Landslide_Areas/FeatureServer/0
+    alternate_service_urls:
+      - https://gis.conservation.ca.gov/server/rest/services/CGS_Earthquake_Hazard_Zones/MapServer/2
+    service_url_verified: false
+    search_terms: ["Landslide", "Seismic Hazard Zones landslide", "Earthquake-induced landslide"]
+    geometry: polygon
+    fields:
+      name: ZONE
+    role: hazard
+    flag_key: landslide
+    license: "California Geological Survey Seismic Hazard Zone maps are State of California public records. Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: Earthquake-induced landslide zones of required investigation.
+
+  - key: hpoz
+    title: Historic Preservation Overlay Zones (HPOZ)
+    publisher: Los Angeles City Planning, Office of Historic Resources via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::historic-preservation-overlay-zone-hpoz
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Historic_Preservation_Overlay_Zone/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Historic Preservation Overlay Zone", "HPOZ"]
+    geometry: polygon
+    fields:
+      name: NAME
+      ordinance: ORDINANCE
+    role: overlay
+    flag_key: hpoz
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: LAMC 12.20.3; exterior work needs HPOZ review (Certificate of Appropriateness / Conforming Work).
+
+  - key: historic_resource
+    title: Historic-Cultural Monuments and HistoricPlacesLA resources
+    publisher: Los Angeles City Planning, Office of Historic Resources via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::historic-cultural-monuments
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Historic_Cultural_Monuments/FeatureServer/0
+    alternate_service_urls:
+      - https://geohub.lacity.org/datasets/lahub::historicplacesla-historic-resources
+    service_url_verified: false
+    search_terms: ["Historic-Cultural Monuments", "Historic Cultural Monument", "HistoricPlacesLA"]
+    geometry: polygon
+    fields:
+      name: NAME
+      hcm_number: HCM_NUMBER
+    role: overlay
+    flag_key: historic_resource
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: >
+      Designated HCMs (LAAC 22.171) and SurveyLA-identified resources. The HCM layer may be served as
+      points on some GeoHub vintages; the loader stores whatever geometry type is returned and the
+      stores intersect/buffer accordingly. The field names here (NAME, HCM_NUMBER) are our best
+      recollection and must be confirmed by `--verify`.
+
+  - key: specific_plan
+    title: Specific Plans
+    publisher: Los Angeles City Planning via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::specific-plan
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Specific_Plan/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Specific Plan", "Specific Plans City of Los Angeles"]
+    geometry: polygon
+    fields:
+      name: SP_NAME
+      ordinance: ORDINANCE
+    role: overlay
+    flag_key: specific_plan
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: LAMC 11.5.7; the plan's own development standards override base-zone rules (e.g. Venice Coastal Zone Specific Plan).
+
+  - key: coastal_zone
+    title: Coastal Zone (single and dual permit jurisdiction)
+    publisher: Los Angeles City Planning via LA GeoHub (California Coastal Commission boundary)
+    portal_url: https://geohub.lacity.org/datasets/lahub::coastal-zone
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Coastal_Zone/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Coastal Zone", "Coastal Zone permit jurisdiction", "Dual Permit Jurisdiction"]
+    geometry: polygon
+    fields:
+      name: NAME
+      permit_jurisdiction: PERMIT_JURISDICTION
+    role: overlay
+    flag_key: coastal_zone
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: >
+      LAMC 12.20.2 Coastal Development Permits. "Dual" jurisdiction means both the City CDP and a
+      Coastal Commission CDP are needed; "single" means City CDP appealable to the Commission.
+
+  - key: cpio
+    title: Community Plan Implementation Overlay (CPIO)
+    publisher: Los Angeles City Planning via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::community-plan-implementation-overlay-cpio
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Community_Plan_Implementation_Overlay/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Community Plan Implementation Overlay", "CPIO"]
+    geometry: polygon
+    fields:
+      name: NAME
+      subarea: SUBAREA
+    role: overlay
+    flag_key: cpio
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: LAMC 13.14; subarea-specific standards.
+
+  - key: ico
+    title: Interim Control Ordinances (ICO)
+    publisher: Los Angeles City Planning via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::interim-control-ordinance
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Interim_Control_Ordinance/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Interim Control Ordinance", "ICO"]
+    geometry: polygon
+    fields:
+      name: NAME
+      ordinance: ORDINANCE
+    role: overlay
+    flag_key: ico
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: monthly
+    notes: Temporary restrictions adopted under LAMC 12.32 / Charter 558; time-limited, so refresh often.
+
+  - key: community_plan_area
+    title: Community Plan Areas
+    publisher: Los Angeles City Planning via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::community-plan-areas
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Community_Plan_Areas/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Community Plan Areas", "Community Plan Area"]
+    geometry: polygon
+    fields:
+      name: NAME
+    role: overlay
+    flag_key: community_plan_area
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: quarterly
+    notes: Informational (which of the 35 community plans governs the site).
+
+  - key: council_district
+    title: Council Districts (adopted 2021)
+    publisher: City of Los Angeles via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::council-districts-adopted-2021
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Council_Districts_Adopted_2021/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Council Districts", "Council Districts (Adopted 2021)"]
+    geometry: polygon
+    fields:
+      name: DISTRICT
+      member: NAME
+    role: overlay
+    flag_key: council_district
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: Informational.
+
+  - key: major_transit_stop
+    title: Major Transit Stops / High Quality Transit Areas
+    publisher: Southern California Association of Governments (SCAG) / LA Metro via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::high-quality-transit-areas-hqta-2045
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/High_Quality_Transit_Areas_HQTA_2045/FeatureServer/0
+    alternate_service_urls:
+      - https://services.arcgis.com/HRPe58bUyBqyyiCt/arcgis/rest/services/Major_Transit_Stops/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["High Quality Transit Areas", "Major Transit Stops", "HQTA"]
+    geometry: polygon
+    fields:
+      name: TYPE
+    role: overlay
+    flag_key: major_transit_stop
+    license: "SCAG Regional Data Platform open data terms (attribution). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: >
+      Drives AB 2097 (no residential parking minimums within 1/2 mile of a major transit stop,
+      Gov. Code 65863.2) and the ADU no-parking rule (Gov. Code 66314). HQTA polygons already
+      encode the 1/2-mile buffer; if a stop *point* layer is substituted, buffer 2,640 ft in EPSG:2229.
+
+  - key: methane_zone
+    title: Methane Zones and Methane Buffer Zones
+    publisher: Los Angeles Department of Building and Safety via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::methane-zones
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Methane_Zones/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Methane Zones", "Methane Buffer Zone"]
+    geometry: polygon
+    fields:
+      name: METHANE_ZONE
+    role: hazard
+    flag_key: methane_zone
+    license: "City of Los Angeles GeoHub Terms of Use (open data). Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    notes: LAMC 91.7100 methane mitigation requirements (LABC Division 71).
+
+  - key: oil_field
+    title: Oil Field Areas
+    publisher: Los Angeles City Planning / CalGEM via LA GeoHub
+    portal_url: https://geohub.lacity.org/datasets/lahub::oil-fields
+    service_url: https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Oil_Fields/FeatureServer/0
+    service_url_verified: false
+    search_terms: ["Oil Fields", "Oil Field Areas"]
+    geometry: polygon
+    fields:
+      name: NAME
+    role: hazard
+    flag_key: oil_field
+    license: "City of Los Angeles GeoHub Terms of Use (open data); underlying CalGEM data are State public records. Exact wording unverified from this environment."
+    redistribution: attribution
+    refresh: annual
+    optional: true
+    notes: Optional informational layer (abandoned wells / oil-field setback considerations).
+
+  - key: flood_zone
+    title: FEMA National Flood Hazard Layer (flood zones)
+    publisher: Federal Emergency Management Agency
+    portal_url: https://www.fema.gov/flood-maps/national-flood-hazard-layer
+    service_url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28
+    service_url_verified: false
+    search_terms: ["National Flood Hazard Layer", "NFHL", "Flood Hazard Zones"]
+    geometry: polygon
+    fields:
+      name: FLD_ZONE
+      subtype: ZONE_SUBTY
+    role: hazard
+    flag_key: flood_zone
+    license: "US federal government work; public domain (FEMA NFHL)."
+    redistribution: ok
+    refresh: quarterly
+    optional: true
+    where: "FLD_ZONE NOT IN ('X') OR ZONE_SUBTY LIKE '%0.2 PCT%'"
+    notes: >
+      Optional. Layer 28 is S_FLD_HAZ_AR (flood hazard areas). The default `where` drops the
+      unshaded Zone X polygons so a hit means a Special Flood Hazard Area or the 0.2% annual chance zone.

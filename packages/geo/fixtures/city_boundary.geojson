@@ -1,0 +1,146 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "city_boundary",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/City_Boundary_of_Los_Angeles/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "CITY": "Los Angeles"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -118.57,
+        34.08
+       ],
+       [
+        -118.52,
+        34.05
+       ],
+       [
+        -118.45,
+        34.05
+       ],
+       [
+        -118.465,
+        33.995
+       ],
+       [
+        -118.48,
+        33.985
+       ],
+       [
+        -118.45,
+        33.95
+       ],
+       [
+        -118.42,
+        33.93
+       ],
+       [
+        -118.4,
+        33.92
+       ],
+       [
+        -118.37,
+        33.95
+       ],
+       [
+        -118.3,
+        33.95
+       ],
+       [
+        -118.24,
+        33.92
+       ],
+       [
+        -118.22,
+        33.98
+       ],
+       [
+        -118.18,
+        34.03
+       ],
+       [
+        -118.16,
+        34.08
+       ],
+       [
+        -118.17,
+        34.14
+       ],
+       [
+        -118.24,
+        34.13
+       ],
+       [
+        -118.3,
+        34.16
+       ],
+       [
+        -118.37,
+        34.22
+       ],
+       [
+        -118.45,
+        34.33
+       ],
+       [
+        -118.52,
+        34.32
+       ],
+       [
+        -118.63,
+        34.27
+       ],
+       [
+        -118.65,
+        34.2
+       ],
+       [
+        -118.63,
+        34.15
+       ],
+       [
+        -118.57,
+        34.08
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -118.23,
+        33.7
+       ],
+       [
+        -118.23,
+        33.95
+       ],
+       [
+        -118.33,
+        33.95
+       ],
+       [
+        -118.33,
+        33.7
+       ],
+       [
+        -118.23,
+        33.7
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

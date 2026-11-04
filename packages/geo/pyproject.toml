@@ -11,6 +11,7 @@ dependencies = [
   "pyproj>=3.6",
   "psycopg[binary]>=3.2",
   "tenacity>=8.4",
+  "numpy>=1.26",
 ]
 
 [build-system]

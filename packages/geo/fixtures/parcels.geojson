@@ -1,0 +1,138 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "parcels",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "AIN": "5503016001",
+    "APN": "5503-016-001",
+    "SitusFullAddress": "605 S IRVING BLVD  LOS ANGELES CA  90005",
+    "SitusZIP": "90005",
+    "SitusCity": "LOS ANGELES CA",
+    "UseType": "Residential",
+    "UseDescription": "Single Family Residence",
+    "Shape_Area": 39005.82,
+    "lapc_site_id": "getty_house"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.318251,
+       34.0648434
+      ],
+      [
+       -118.3182537,
+       34.0655579
+      ],
+      [
+       -118.318749,
+       34.0655566
+      ],
+      [
+       -118.3187463,
+       34.0648421
+      ],
+      [
+       -118.318251,
+       34.0648434
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "properties": {
+    "OBJECTID": 2,
+    "AIN": "5589009001",
+    "APN": "5589-009-001",
+    "SitusFullAddress": "2607 GLENDOWER AVE  LOS ANGELES CA  90027",
+    "SitusZIP": "90027",
+    "SitusCity": "LOS ANGELES CA",
+    "UseType": "Residential",
+    "UseDescription": "Single Family Residence",
+    "Shape_Area": 21602.92,
+    "lapc_site_id": "ennis_house"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.2932114,
+       34.1161247
+      ],
+      [
+       -118.2934164,
+       34.116589
+      ],
+      [
+       -118.2937886,
+       34.1164753
+      ],
+      [
+       -118.2935836,
+       34.116011
+      ],
+      [
+       -118.2932114,
+       34.1161247
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "properties": {
+    "OBJECTID": 3,
+    "AIN": "4226013012",
+    "APN": "4226-013-012",
+    "SitusFullAddress": "2509 OCEAN FRONT WALK  VENICE CA  90291",
+    "SitusZIP": "90291",
+    "SitusCity": "LOS ANGELES CA",
+    "UseType": "Residential",
+    "UseDescription": "Two Units (4 Stories or Less)",
+    "Shape_Area": 2699.11,
+    "lapc_site_id": "venice_ofw"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.4778513,
+       33.9849594
+      ],
+      [
+       -118.4778518,
+       33.9850418
+      ],
+      [
+       -118.4781487,
+       33.9850406
+      ],
+      [
+       -118.4781482,
+       33.9849582
+      ],
+      [
+       -118.4778513,
+       33.9849594
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
