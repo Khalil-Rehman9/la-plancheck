@@ -32,13 +32,18 @@ once, and `pnpm-lock.yaml` must change in one place).
   `data/<dataset>`. Keep one change per branch.
 * Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
   `feat(rules): add RS lot-coverage rule (LAMC 12.07.1 C)`, `fix(geo): drop zoning slivers under 2%`,
-  `docs: describe fixture mode`. Scopes: `rules`, `geo`, `api`, `web`, `infra`, `docs`, `ci`.
+  `docs: describe fixture mode`. Scopes: `rules`, `geo`, `extract`, `corrections`, `api`, `web`,
+  `infra`, `docs`, `ci`.
 * A rule change always names the section it implements in the subject or body, and the body says
   whether the number was checked against the published code text.
 * Open a pull request against `main`. CI must be green (`ruff check`, `ruff format --check`, `pytest`,
   `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`). Rebase rather than merge `main` into a
   branch; squash-merge when the PR lands.
-* Never commit `.env`, API keys or downloaded data (`data/raw/`, `data/cache/` are gitignored).
+* Never commit `.env`, API keys, downloaded data (`data/raw/`, `data/cache/`), uploaded drawings
+  or the dev SQLite database (`data/uploads/`, `data/*.sqlite3`), generated or real benchmark sets
+  and reports (`benchmarks/synthetic/`, `benchmarks/real/`, `benchmarks/reports/`) or correction
+  letters (`packages/corrections/lapc_corrections/data/work/`); all are gitignored. Real drawing
+  sets and letters are customer data and stay on your machine, anonymised.
 
 ## Code quality
 
@@ -181,12 +186,23 @@ follows this rule:
   the report says which rule and which section.
 * Every report carries the disclaimer: *"Pre-check, not approval. Zoning and hazard data come from
   public GIS layers and may be out of date or generalized. Verify with LADBS and Los Angeles City
-  Planning (ZIMAS) before relying on this report."* Do not shorten it or hide it.
+  Planning (ZIMAS) before relying on this report."* Plan-check reports carry
+  `PLANCHECK_DISCLAIMER` (same opening, plus "Facts were extracted from the uploaded drawings by
+  software and may be wrong or incomplete"). Do not shorten or hide either. The disclaimer appears
+  in every API report (`disclaimer`), in the footer of **every page** of every PDF, and at the top
+  and bottom of every web page and printed view.
 * Final determinations are made by LADBS and Los Angeles City Planning. Submission to ePlanLA is done
-  by a licensed professional; we never say we submit.
-* Numbers come with their citation. If a number has no rule behind it, it does not appear.
-* The Claude summary prompt forbids "approved" and "compliant"; a change to that prompt needs a test
-  that the words do not appear in the mocked output path.
+  by a licensed professional; we never say we submit, and no code path automates ePlanLA. ZIMAS is
+  never scraped.
+* Numbers come with their citation. If a number has no rule behind it, it does not appear. A
+  finding always carries `rule_id`, `citation` and `sheet_refs`; a "commonly cited" correction is
+  context, never a finding.
+* The Claude prompts (summary writers, vision backend) forbid "approved" and "compliant"
+  (`FORBIDDEN_WORDS` in `lapc_api.agent.prompts` applies to every generated text); a change to a
+  prompt needs a test that the words do not appear in the mocked output path. The corrections
+  loader rejects any row whose text uses them.
+* Building code text (CBC / CRC / ICC, Title 24) is copyrighted and is not written into this
+  repository in any form; Phase 3 is gated on an ICC licence.
 
 Pull requests that add or change user-facing copy should quote the new text in the description so
 the reviewer can check it against this rule.

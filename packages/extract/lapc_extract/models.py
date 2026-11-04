@@ -14,91 +14,17 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-try:
-    from lapc_rules.findings import (
-        FACT_KEYS,
-        FACT_SPECS,
-        CoordSpace,
-        FactMethod,
-        FactSpec,
-        FactStatus,
-        ProjectType,
-        ProposalFact,
-        SheetRef,
-    )
-except ImportError:  # pragma: no cover - exercised only while packages land in parallel
-    # TEMPORARY fallback until lapc_rules.findings lands; the integrator deletes this branch
-    ProjectType = Literal["single_family", "duplex", "small_multifamily", "adu"]
-    FactMethod = Literal["text_table", "dimension_string", "vision", "computed", "manual"]
-    FactStatus = Literal["ok", "needs_info"]
-    CoordSpace = Literal["pdf_points", "raster_px"]
-
-    class SheetRef(BaseModel):
-        sheet_number: str | None = None
-        sheet_title: str | None = None
-        page_index: int
-        bbox: list[float] | None = None
-        coord_space: CoordSpace = "pdf_points"
-        raw_text: str | None = None
-
-    class ProposalFact(BaseModel):
-        key: str
-        label: str
-        value: float | int | str | bool | dict[str, float] | None = None
-        unit: str | None = None
-        confidence: float = Field(ge=0, le=1)
-        status: FactStatus = "ok"
-        method: FactMethod
-        sources: list[SheetRef] = []
-        note: str | None = None
-
-    class FactSpec(BaseModel):
-        label: str
-        unit: str | None
-        kind: Literal["site", "proposal"]
-
-    FACT_SPECS: dict[str, FactSpec] = {
-        "lot_area_sqft": FactSpec(label="Lot area", unit="sq ft", kind="site"),
-        "lot_width_ft": FactSpec(label="Lot width", unit="ft", kind="site"),
-        "lot_depth_ft": FactSpec(label="Lot depth", unit="ft", kind="site"),
-        "average_slope_pct": FactSpec(label="Average slope", unit="%", kind="site"),
-        "height_district": FactSpec(label="Height district", unit=None, kind="site"),
-        "near_major_transit": FactSpec(label="Near major transit", unit=None, kind="site"),
-        "buildable_area_sqft": FactSpec(label="Buildable area", unit="sq ft", kind="site"),
-        "building_footprint_sqft": FactSpec(
-            label="Building footprint", unit="sq ft", kind="proposal"
-        ),
-        "lot_coverage_pct": FactSpec(label="Lot coverage", unit="%", kind="proposal"),
-        "proposed_rfa_sqft": FactSpec(
-            label="Residential floor area (total)", unit="sq ft", kind="proposal"
-        ),
-        "floor_area_by_level": FactSpec(label="Floor area by level", unit="sq ft", kind="proposal"),
-        "proposed_height_ft": FactSpec(label="Building height", unit="ft", kind="proposal"),
-        "height_datum": FactSpec(label="Height measured from", unit=None, kind="proposal"),
-        "roof_slope_pct": FactSpec(label="Roof slope", unit="%", kind="proposal"),
-        "stories": FactSpec(label="Stories", unit="stories", kind="proposal"),
-        "front_setback_ft": FactSpec(label="Front setback", unit="ft", kind="proposal"),
-        "side_setback_ft": FactSpec(label="Side setback (smallest)", unit="ft", kind="proposal"),
-        "rear_setback_ft": FactSpec(label="Rear setback", unit="ft", kind="proposal"),
-        "parking_spaces": FactSpec(label="Parking spaces (total)", unit="spaces", kind="proposal"),
-        "parking_covered": FactSpec(label="Covered parking spaces", unit="spaces", kind="proposal"),
-        "parking_uncovered": FactSpec(
-            label="Uncovered parking spaces", unit="spaces", kind="proposal"
-        ),
-        "open_space_sqft": FactSpec(label="Usable open space", unit="sq ft", kind="proposal"),
-        "proposed_units": FactSpec(label="Dwelling units", unit="units", kind="proposal"),
-        "units_by_habitable_rooms": FactSpec(
-            label="Units by habitable rooms", unit="units", kind="proposal"
-        ),
-        "adu_present": FactSpec(label="ADU on the plans", unit=None, kind="proposal"),
-        "adu_type": FactSpec(label="ADU type", unit=None, kind="proposal"),
-        "adu_floor_area_sqft": FactSpec(label="ADU floor area", unit="sq ft", kind="proposal"),
-        "adu_height_ft": FactSpec(label="ADU height", unit="ft", kind="proposal"),
-        "adu_side_setback_ft": FactSpec(label="ADU side setback", unit="ft", kind="proposal"),
-        "adu_rear_setback_ft": FactSpec(label="ADU rear setback", unit="ft", kind="proposal"),
-    }
-    FACT_KEYS: tuple[str, ...] = tuple(FACT_SPECS)
-
+from lapc_rules.findings import (
+    FACT_KEYS,
+    FACT_SPECS,
+    CoordSpace,
+    FactMethod,
+    FactSpec,
+    FactStatus,
+    ProjectType,
+    ProposalFact,
+    SheetRef,
+)
 
 #: ``ProposalFact`` re-exported under the extraction-side name (identical type).
 ExtractedFact = ProposalFact
