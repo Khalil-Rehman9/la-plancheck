@@ -218,7 +218,8 @@ class TemplatePlanCheckSummaryWriter:
                 f"({_sheets_of(height.sources) or 'not stated'})."
             )
         setbacks = [
-            self._fact(report, k) for k in ("front_setback_ft", "side_setback_ft", "rear_setback_ft")
+            self._fact(report, k)
+            for k in ("front_setback_ft", "side_setback_ft", "rear_setback_ft")
         ]
         present = [s for s in setbacks if s is not None]
         if present:
@@ -237,9 +238,7 @@ class TemplatePlanCheckSummaryWriter:
             )
         unread = [f.label for f in report.facts if f.status == "needs_info"]
         if unread:
-            bullets.append(
-                "- Not read (needs info, not guessed): " + ", ".join(unread) + "."
-            )
+            bullets.append("- Not read (needs info, not guessed): " + ", ".join(unread) + ".")
         lines.append("\n".join(bullets))
         return "\n\n".join(lines)
 

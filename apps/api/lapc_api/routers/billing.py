@@ -29,7 +29,10 @@ def checkout(ctx: Context, user: User) -> CheckoutResponse:
     if not settings.billing_enabled:
         raise HTTPException(
             status_code=404,
-            detail={"code": "billing_disabled", "message": "billing is off (LAPC_BILLING_MODE=off)"},
+            detail={
+                "code": "billing_disabled",
+                "message": "billing is off (LAPC_BILLING_MODE=off)",
+            },
         )
     try:
         return create_checkout(settings, user)
@@ -50,7 +53,10 @@ async def webhook(
     if not settings.billing_enabled:
         raise HTTPException(
             status_code=404,
-            detail={"code": "billing_disabled", "message": "billing is off (LAPC_BILLING_MODE=off)"},
+            detail={
+                "code": "billing_disabled",
+                "message": "billing is off (LAPC_BILLING_MODE=off)",
+            },
         )
     payload = await request.body()
     try:

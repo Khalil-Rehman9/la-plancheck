@@ -1,8 +1,9 @@
 """FastAPI application factory.
 
 ``uvicorn lapc_api.main:app`` serves the module-level ``app``; tests call :func:`create_app` with
-their own :class:`Settings`. The store, geocoder, rule pack and summary writer are created once in
-the lifespan and shared through ``app.state.ctx``.
+their own :class:`Settings`. The store, geocoder, rule pack, summary writers, application database
+(migrated at startup), storage, job runner and Clerk verifier are created once in the lifespan and
+shared through ``app.state.ctx``. Observability (Sentry) is initialised only when configured.
 """
 
 from __future__ import annotations
@@ -16,7 +17,12 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
+from .jobs.runner import InlineRunner
+from .observability import init_observability
+from .routers.account import router as account_router
+from .routers.billing import router as billing_router
 from .routers.feasibility import router
+from .routers.plancheck import router as plancheck_router
 from .services.feasibility import ReportContext
 from .settings import Settings, get_settings
 
@@ -27,19 +33,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the application for ``settings`` (default: from the environment)."""
     resolved = settings or get_settings()
     logging.basicConfig(level=resolved.log_level.upper())
+    init_observability(resolved)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         application.state.settings = resolved
         application.state.ctx = ReportContext.from_settings(resolved)
         yield
+        runner = application.state.ctx.runner
+        if isinstance(runner, InlineRunner):
+            runner.shutdown(wait=True)
         application.state.ctx = None
 
     application = FastAPI(
         title="la-plancheck API",
         version=__version__,
         description=(
-            "Site feasibility pre-check for City of Los Angeles residential parcels. "
+            "Site feasibility and plan pre-check for City of Los Angeles residential parcels. "
             "Pre-check, not approval."
         ),
         lifespan=lifespan,
@@ -69,6 +79,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     application.include_router(router)
+    application.include_router(plancheck_router)
+    application.include_router(account_router)
+    application.include_router(billing_router)
     return application
 
 

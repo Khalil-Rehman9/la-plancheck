@@ -23,7 +23,13 @@ from typing import Any
 
 import psycopg
 
-from lapc_extract import ExtractionError, UnsupportedFormat, extract_drawing_set, get_backend, render_sheet_png
+from lapc_extract import (
+    ExtractionError,
+    UnsupportedFormat,
+    extract_drawing_set,
+    get_backend,
+    render_sheet_png,
+)
 from lapc_geo import GeocodeFailed, OutsideCityOfLA, ParcelNotFound
 
 from ..db import AccountsRepo, AppDbError, JobRecord, JobsRepo, UsageRepo
@@ -87,7 +93,9 @@ def _thresholds(settings: Settings) -> dict[str, float] | None:
     try:
         parsed = json.loads(settings.extract_thresholds)
     except json.JSONDecodeError as exc:
-        raise PipelineError("internal_error", f"LAPC_EXTRACT_THRESHOLDS is not valid JSON: {exc}") from exc
+        raise PipelineError(
+            "internal_error", f"LAPC_EXTRACT_THRESHOLDS is not valid JSON: {exc}"
+        ) from exc
     if not isinstance(parsed, dict):
         raise PipelineError("internal_error", "LAPC_EXTRACT_THRESHOLDS must be a JSON object")
     return {str(k): float(v) for k, v in parsed.items()}
@@ -234,7 +242,9 @@ def run_pipeline(job_id: str, ctx: ReportContext, *, progress: ProgressFn) -> Pl
     def sheet_png(page_index: int) -> bytes:
         return storage.get_bytes(sheet_key(job_id, page_index))
 
-    storage.put_bytes(report_pdf_key(job_id), render_plancheck_pdf(report, sheet_png), "application/pdf")
+    storage.put_bytes(
+        report_pdf_key(job_id), render_plancheck_pdf(report, sheet_png), "application/pdf"
+    )
 
     payload = json.loads(report.model_dump_json())
     storage.put_bytes(
@@ -282,7 +292,9 @@ def execute_job(job_id: str, ctx: ReportContext) -> JobRecord:
         run_pipeline(job_id, ctx, progress=progress)
     except Exception as exc:  # noqa: BLE001 - every failure is stored on the job
         code, message = map_error(exc)
-        log.warning("job %s failed: %s %s", job_id, code, message, exc_info=code == "internal_error")
+        log.warning(
+            "job %s failed: %s %s", job_id, code, message, exc_info=code == "internal_error"
+        )
         jobs.set_error(job_id, code, message)
         row = jobs.get(job_id)
         if row is not None and row.credit_consumed:

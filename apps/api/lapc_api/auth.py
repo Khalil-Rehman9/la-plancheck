@@ -150,7 +150,9 @@ def build_clerk_verifier(settings: Settings) -> ClerkVerifier | None:
     if settings.auth_mode != "clerk":
         return None
     if not settings.clerk_jwks_url or not settings.clerk_issuer:
-        log.warning("LAPC_AUTH_MODE=clerk without CLERK_JWKS_URL / CLERK_ISSUER; every request is 401")
+        log.warning(
+            "LAPC_AUTH_MODE=clerk without CLERK_JWKS_URL / CLERK_ISSUER; every request is 401"
+        )
         return None
     return ClerkVerifier(settings.clerk_jwks_url, settings.clerk_issuer, settings.clerk_audience)
 

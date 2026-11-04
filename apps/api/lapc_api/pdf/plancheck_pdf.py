@@ -77,9 +77,7 @@ class SheetWithMarkups(Flowable):
     def draw(self) -> None:
         """Image first, then rectangles / polylines in the sheet's coordinate space."""
         canv = self.canv
-        canv.drawImage(
-            ImageReader(io.BytesIO(self.png)), 0, 0, self.draw_width, self.draw_height
-        )
+        canv.drawImage(ImageReader(io.BytesIO(self.png)), 0, 0, self.draw_width, self.draw_height)
         sx = self.draw_width / max(self.sheet.width, 1e-9)
         sy = self.draw_height / max(self.sheet.height, 1e-9)
         canv.setLineWidth(1.2)
@@ -96,7 +94,9 @@ class SheetWithMarkups(Flowable):
                     fill=0,
                 )
             else:
-                points = [(float(x) * sx, self.draw_height - float(y) * sy) for x, y in markup.coords]  # type: ignore[misc]
+                points = [
+                    (float(x) * sx, self.draw_height - float(y) * sy) for x, y in markup.coords
+                ]  # type: ignore[misc]
                 path = canv.beginPath()
                 path.moveTo(*points[0])
                 for point in points[1:]:
@@ -185,9 +185,7 @@ def commonly_cited_flowables(report: PlanCheckReport) -> list[Flowable]:
     return out
 
 
-def sheet_pages(
-    report: PlanCheckReport, sheet_png: Callable[[int], bytes]
-) -> list[Flowable]:
+def sheet_pages(report: PlanCheckReport, sheet_png: Callable[[int], bytes]) -> list[Flowable]:
     """One page per sheet that carries markups."""
     out: list[Flowable] = []
     by_page: dict[int, list[Markup]] = {}
@@ -277,6 +275,4 @@ def render_plancheck_pdf(report: PlanCheckReport, sheet_png: Callable[[int], byt
         for warning in report.warnings:
             story.append(para(f"- {warning}", STYLE_SMALL))
     story.extend(sheet_pages(report, sheet_png))
-    return build_pdf(
-        story, disclaimer=report.disclaimer, title=f"Plan pre-check {report.job_id}"
-    )
+    return build_pdf(story, disclaimer=report.disclaimer, title=f"Plan pre-check {report.job_id}")

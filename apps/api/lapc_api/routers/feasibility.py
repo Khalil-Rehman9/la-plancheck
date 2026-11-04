@@ -1,14 +1,18 @@
-"""``POST /feasibility``, ``GET /health``, ``GET /rules/{zone_string}``, ``GET /datasets``."""
+"""``POST /feasibility``, ``GET /feasibility/report.pdf``, ``GET /health``, ``GET /rules/{zone_string}``,
+``GET /datasets``."""
 
 from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from lapc_geo import GeocodeFailed, OutsideCityOfLA, ParcelNotFound
 from lapc_rules import SiteFacts
 
+from ..pdf import render_feasibility_pdf
 from ..schemas import (
     DatasetsResponse,
     ErrorResponse,
@@ -42,11 +46,19 @@ def _not_found(code: str, exc: Exception) -> HTTPException:
 @router.get("/health", response_model=HealthResponse, tags=["meta"])
 async def health(ctx: Context) -> HealthResponse:
     """Liveness plus which data store, rule pack version and summary backend are active."""
+    settings = ctx.settings
+    db = ctx.db
     return HealthResponse(
         status="ok",
         data_mode=ctx.store.mode,  # type: ignore[arg-type]
         rules_version=ctx.pack.version,
-        summary_backend=ctx.settings.summary_backend,
+        summary_backend=settings.summary_backend,
+        jobs_mode=settings.jobs_mode,
+        app_db=db.dialect if db is not None else (settings.app_db_resolved or "sqlite"),
+        storage=settings.storage,
+        vision_backend=settings.vision_backend_resolved,
+        auth_mode=settings.auth_mode,
+        billing_mode=settings.billing_mode,
     )
 
 
@@ -66,6 +78,43 @@ async def feasibility(body: FeasibilityRequest, ctx: Context) -> FeasibilityRepo
         raise _not_found("geocode_failed", exc) from exc
     except OutsideCityOfLA as exc:
         raise _not_found("outside_city_of_la", exc) from exc
+
+
+@router.get(
+    "/feasibility/report.pdf",
+    responses={**_NOT_FOUND, 200: {"content": {"application/pdf": {}}}},
+    response_class=Response,
+    tags=["feasibility"],
+)
+async def feasibility_pdf(
+    ctx: Context,
+    address: Annotated[str | None, Query(max_length=300)] = None,
+    apn: Annotated[str | None, Query(max_length=20)] = None,
+    include_summary: bool = True,
+) -> Response:
+    """The printable feasibility pre-check (same 404 codes as ``POST /feasibility``)."""
+    try:
+        body = FeasibilityRequest(address=address, apn=apn, include_summary=include_summary)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "validation_error", "message": str(exc.errors()[0]["msg"])},
+        ) from exc
+    try:
+        report = await build_report(body, ctx)
+    except ParcelNotFound as exc:
+        raise _not_found("parcel_not_found", exc) from exc
+    except GeocodeFailed as exc:
+        raise _not_found("geocode_failed", exc) from exc
+    except OutsideCityOfLA as exc:
+        raise _not_found("outside_city_of_la", exc) from exc
+    pdf = await run_in_threadpool(render_feasibility_pdf, report)
+    filename = f"feasibility-{report.parcel.apn}.pdf"
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )
 
 
 @router.get("/rules/{zone_string:path}", response_model=RulesResponse, tags=["rules"])

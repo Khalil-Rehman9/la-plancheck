@@ -116,9 +116,7 @@ def make_numbered_canvas(disclaimer: str) -> type[canvas.Canvas]:
             for index, line in enumerate(lines):
                 self.drawString(MARGIN, y - 6 - (index + 1) * (FOOTER_FONT_SIZE + 1.5), line)
             self.setFont(BODY_FONT, FOOTER_FONT_SIZE)
-            self.drawRightString(
-                width - MARGIN, y - 6, f"page {self._pageNumber} of {total}"
-            )
+            self.drawRightString(width - MARGIN, y - 6, f"page {self._pageNumber} of {total}")
 
     return NumberedCanvas
 

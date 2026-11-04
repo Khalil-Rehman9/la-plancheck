@@ -23,9 +23,7 @@ def me(ctx: Context, user: User) -> MeResponse:
     credits: int | None = None
     if settings.billing_enabled:
         accounts = AccountsRepo(ctx.require_db())
-        account = accounts.get_or_create(
-            user.user_id, email=user.email, auth_mode=user.auth_mode
-        )
+        account = accounts.get_or_create(user.user_id, email=user.email, auth_mode=user.auth_mode)
         credits = int(account.get("credits", 0))
     return MeResponse(
         user_id=user.user_id,

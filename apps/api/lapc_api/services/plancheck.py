@@ -99,11 +99,15 @@ def detect_format(filename: str, head: bytes) -> UploadFormat:
         )
     if suffix not in CONTENT_TYPES:
         raise PlanCheckError(
-            400, "unsupported_file_type", f"unsupported extension .{suffix or '(none)'}; upload a .pdf or .dxf"
+            400,
+            "unsupported_file_type",
+            f"unsupported extension .{suffix or '(none)'}; upload a .pdf or .dxf",
         )
     if sniffed is None:
         raise PlanCheckError(
-            400, "unsupported_file_type", f"the file content is not a {suffix.upper()} (header not recognised)"
+            400,
+            "unsupported_file_type",
+            f"the file content is not a {suffix.upper()} (header not recognised)",
         )
     if sniffed != suffix:
         raise PlanCheckError(
@@ -278,9 +282,7 @@ def plancheck_input(job: JobRecord) -> PlanCheckInput:
     )
 
 
-def job_status(
-    ctx: ReportContext, job: JobRecord, *, include_report: bool = True
-) -> JobStatus:
+def job_status(ctx: ReportContext, job: JobRecord, *, include_report: bool = True) -> JobStatus:
     """The :class:`JobStatus` view (``report`` only when done and requested)."""
     report: PlanCheckReport | None = None
     if include_report and job.status == "done":
@@ -375,7 +377,11 @@ def trigger_flags(
     by_key = {f.key: f for f in facts}
     adu = by_key.get("adu_present")
     units = by_key.get("proposed_units")
-    unit_count = units.value if units and units.status == "ok" and isinstance(units.value, int | float) else 0
+    unit_count = (
+        units.value
+        if units and units.status == "ok" and isinstance(units.value, int | float)
+        else 0
+    )
     multi_family = project_type in ("duplex", "small_multifamily") or (unit_count or 0) > 1
     return TriggerFlags(
         project_type=project_type,
@@ -404,14 +410,14 @@ def commonly_cited_for(settings: Settings, flags: TriggerFlags) -> list[Correcti
     try:
         predicted = model_predictions(flags, settings.corrections_model, limit=COMMONLY_CITED_LIMIT)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
-        log.warning("corrections model %s unusable (%s); curated only", settings.corrections_model, exc)
+        log.warning(
+            "corrections model %s unusable (%s); curated only", settings.corrections_model, exc
+        )
         return curated
     return merge(curated, predicted, limit=COMMONLY_CITED_LIMIT)
 
 
-def lot_area_gap_warning(
-    feasibility: FeasibilityReport, facts: list[ProposalFact]
-) -> str | None:
+def lot_area_gap_warning(feasibility: FeasibilityReport, facts: list[ProposalFact]) -> str | None:
     """Warning when the drawings' lot area differs from the Assessor's by more than 10 %."""
     drawn = next((f for f in facts if f.key == "lot_area_sqft" and f.status == "ok"), None)
     if drawn is None or not isinstance(drawn.value, int | float):

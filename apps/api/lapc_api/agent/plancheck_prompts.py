@@ -92,7 +92,11 @@ def plancheck_facts(report: PlanCheckReport) -> dict[str, Any]:
             for f in report.findings
         ],
         "flags_yes": [
-            {"key": fl.key, "label": fl.label, "citation": fl.citation.short() if fl.citation else None}
+            {
+                "key": fl.key,
+                "label": fl.label,
+                "citation": fl.citation.short() if fl.citation else None,
+            }
             for fl in feasibility.flags
             if fl.status == "yes" and fl.source_dataset != "computed"
         ],

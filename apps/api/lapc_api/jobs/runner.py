@@ -33,9 +33,7 @@ class InlineRunner:
 
     def __init__(self, ctx: ReportContext, max_workers: int = 2) -> None:
         self.ctx = ctx
-        self._executor = ThreadPoolExecutor(
-            max_workers=max_workers, thread_name_prefix="lapc-job"
-        )
+        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="lapc-job")
         self._futures: dict[str, Future[JobRecord]] = {}
         self._lock = threading.Lock()
 

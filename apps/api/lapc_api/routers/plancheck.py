@@ -113,7 +113,9 @@ async def create_plancheck_job(
     except PlanCheckError as exc:
         raise _http(exc) from exc
     return JobCreated(
-        job_id=job.job_id, status="queued", links={"self": job_links(ctx.settings, job.job_id)["self"]}
+        job_id=job.job_id,
+        status="queued",
+        links={"self": job_links(ctx.settings, job.job_id)["self"]},
     )
 
 
@@ -205,9 +207,14 @@ def get_plancheck_sheet_png(
     except StorageKeyError as exc:
         raise HTTPException(
             status_code=404,
-            detail={"code": "sheet_not_found", "message": f"no raster for page {n} of job {job_id}"},
+            detail={
+                "code": "sheet_not_found",
+                "message": f"no raster for page {n} of job {job_id}",
+            },
         ) from exc
-    return Response(content=png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+    return Response(
+        content=png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"}
+    )
 
 
 @router.get(
