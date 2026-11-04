@@ -7,7 +7,7 @@ import { AlertTriangle, Clock } from "lucide-react";
 
 import { JobProgress } from "@/components/plancheck/JobProgress";
 import { PlanCheckReportView } from "@/components/plancheck/PlanCheckReportView";
-import { DisclaimerBanner } from "@/components/report/DisclaimerBanner";
+import { DisclaimerBanner, NoticeBar } from "@/components/report/DisclaimerBanner";
 import { networkErrorHint } from "@/components/report/ReportError";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ function pollReducer(state: PollState, event: ClientEvent): PollState {
   return reduce(state, event);
 }
 
-/** Polls the job, shows progress, then the report. Disclaimer top and bottom in every state. */
+/** Polls the job, shows progress, then the report. The notice is present in every state. */
 export function PlanCheckJobClient() {
   const params = useParams<{ id: string }>();
   const jobId = params.id;
@@ -118,9 +118,11 @@ export function PlanCheckJobClient() {
   const job = state.job;
   const terminal = isTerminal(state.phase);
 
+  if (report) return <PlanCheckReportView report={report} />;
+
   return (
     <div className="space-y-6">
-      {!report && <DisclaimerBanner text={PLANCHECK_DISCLAIMER} />}
+      <NoticeBar text={PLANCHECK_DISCLAIMER} />
 
       {!terminal && (
         <JobProgress
@@ -135,18 +137,16 @@ export function PlanCheckJobClient() {
         />
       )}
 
-      {state.phase === "failed" && (
-        <FailedCard job={job} error={state.error} jobId={jobId} />
-      )}
+      {state.phase === "failed" && <FailedCard job={job} error={state.error} jobId={jobId} />}
 
       {state.phase === "timed_out" && (
-        <Alert data-job-timed-out>
+        <Alert data-job-timed-out className="mx-auto max-w-xl">
           <Clock aria-hidden="true" />
           <AlertTitle>Still running after 10 minutes</AlertTitle>
           <AlertDescription>
             <p>
               The job has not finished yet. Large or scanned sets take longer; you can keep waiting
-              or come back to this page later - the job keeps running on the server.
+              or come back to this page later. The job keeps running on the server.
             </p>
             <p className="font-mono text-xs">
               job {jobId}
@@ -164,11 +164,9 @@ export function PlanCheckJobClient() {
         </Alert>
       )}
 
-      {state.phase === "done" && !report && !reportError && (
-        <JobProgress job={job} note="Loading the report." />
-      )}
+      {state.phase === "done" && !reportError && <JobProgress job={job} note="Loading the report." />}
       {reportError && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="mx-auto max-w-xl">
           <AlertTriangle aria-hidden="true" />
           <AlertTitle>Report not loaded</AlertTitle>
           <AlertDescription>
@@ -180,9 +178,7 @@ export function PlanCheckJobClient() {
         </Alert>
       )}
 
-      {report && <PlanCheckReportView report={report} />}
-
-      {!report && <DisclaimerBanner text={PLANCHECK_DISCLAIMER} />}
+      <DisclaimerBanner text={PLANCHECK_DISCLAIMER} className="mx-auto max-w-xl" />
     </div>
   );
 }
@@ -201,7 +197,7 @@ function FailedCard({
   const title = apiErrorTitle(code);
   const hint = JOB_ERROR_HINTS[code] ?? (code === "network_error" ? networkErrorHint() : null);
   return (
-    <Alert variant="destructive" data-job-error={code}>
+    <Alert variant="destructive" data-job-error={code} className="mx-auto max-w-xl">
       <AlertTriangle aria-hidden="true" />
       <AlertTitle>{title === "Request failed" ? "Plan check failed" : title}</AlertTitle>
       <AlertDescription>

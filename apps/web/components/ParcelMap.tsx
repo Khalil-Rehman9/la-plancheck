@@ -181,7 +181,7 @@ export function ParcelMap({ geometry, centroid, className }: ParcelMapProps) {
           className={cn(
             "pointer-events-none absolute rounded bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm",
             drawable && !mapFailed
-              ? "top-2 left-2"
+              ? "bottom-2 left-2"
               : "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
           )}
           role="status"

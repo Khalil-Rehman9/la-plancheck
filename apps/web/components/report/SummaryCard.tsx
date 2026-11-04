@@ -1,54 +1,32 @@
-import { Bot, FileText } from "lucide-react";
 import Markdown from "react-markdown";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ReportSummary } from "@/lib/api";
+import { SectionHeading } from "./SectionHeading";
 
-/** Written summary (markdown) with a badge saying who wrote it. The summary explains; rules decide. */
-export function SummaryCard({ summary }: { summary: ReportSummary }) {
+/** Written summary (markdown) with a byline saying who wrote it. The summary explains; rules decide. */
+export function SummaryCard({ summary, id = "summary" }: { summary: ReportSummary; id?: string }) {
   const isModel = summary.generated_by === "claude_agent_sdk";
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
-          Summary
-          <Badge variant="secondary" className="font-normal">
-            {isModel ? <Bot aria-hidden="true" /> : <FileText aria-hidden="true" />}
-            {isModel ? `Claude · ${summary.model ?? "model"}` : "template"}
-          </Badge>
-        </CardTitle>
-        <CardDescription>
-          Written from the computed results above. It explains; it does not decide.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <section id={id} className="scroll-mt-20" data-summary={summary.generated_by}>
+      <SectionHeading
+        title="Summary"
+        description={
+          isModel
+            ? `Written by Claude${summary.model ? ` (${summary.model})` : ""} from the computed results. It explains; the rules decide.`
+            : "Template summary written from the computed results. Set an Anthropic API key for a written one."
+        }
+      />
+      <div className="rounded-xl border bg-card px-6 py-5">
         <div className="report-markdown">
           <Markdown>{summary.text}</Markdown>
         </div>
-        {(summary.citations.length > 0 || summary.tool_calls.length > 0) && (
-          <dl className="grid gap-2 border-t pt-3 text-xs text-muted-foreground sm:grid-cols-2">
-            {summary.citations.length > 0 && (
-              <div>
-                <dt className="font-medium text-foreground">Citations</dt>
-                <dd className="mt-1 flex flex-wrap gap-1">
-                  {summary.citations.map((c) => (
-                    <Badge key={c} variant="outline" className="font-mono text-[11px] font-normal">
-                      {c}
-                    </Badge>
-                  ))}
-                </dd>
-              </div>
-            )}
-            {summary.tool_calls.length > 0 && (
-              <div>
-                <dt className="font-medium text-foreground">Tools used</dt>
-                <dd className="mt-1 font-mono">{summary.tool_calls.join(", ")}</dd>
-              </div>
-            )}
-          </dl>
+        {summary.citations.length > 0 && (
+          <p className="mt-5 border-t pt-3 text-xs leading-5 text-muted-foreground">
+            <span className="font-medium text-foreground/80">Sections cited: </span>
+            {summary.citations.join(" · ")}
+          </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

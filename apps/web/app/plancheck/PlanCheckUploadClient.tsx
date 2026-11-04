@@ -3,12 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
-import { AlertTriangle, ArrowRight, Coins, FileUp, Loader2, UserCircle2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Coins,
+  FileText,
+  Loader2,
+  UploadCloud,
+  UserCircle2,
+  X,
+} from "lucide-react";
 
-import { DisclaimerBanner } from "@/components/report/DisclaimerBanner";
+import { DisclaimerBanner, NoticeBar } from "@/components/report/DisclaimerBanner";
 import { networkErrorHint } from "@/components/report/ReportError";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +27,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   ApiError,
   apiErrorTitle,
@@ -81,7 +88,14 @@ interface SubmitError {
   status?: number;
 }
 
-/** Upload form: drop zone, address / APN, project type -> `POST /plancheck/jobs` -> job page. */
+const WHAT_HAPPENS = [
+  ["Sheets are sorted", "Site plan, floor plans, elevations, sections and area tables are identified."],
+  ["Facts are read", "Lot area, footprint, floor area, height, setbacks, stories, parking and units, each with a confidence and a sheet reference."],
+  ["Rules decide", "Each fact is checked against the LAMC for the parcel's zone. Unclear facts are marked needs info, never guessed."],
+  ["You get a marked-up report", "Findings on the sheets, a PDF, and the correction items plan checkers often write for projects like yours."],
+] as const;
+
+/** Upload form: drawing set, site, project -> `POST /plancheck/jobs` -> job page. */
 export function PlanCheckUploadClient() {
   const router = useRouter();
   const billing = billingMode();
@@ -127,7 +141,7 @@ export function PlanCheckUploadClient() {
     setFile(candidate);
   }
 
-  function onDrop(e: DragEvent<HTMLDivElement>) {
+  function onDrop(e: DragEvent<HTMLElement>) {
     e.preventDefault();
     setDragging(false);
     pick(e.dataTransfer.files?.[0]);
@@ -175,212 +189,297 @@ export function PlanCheckUploadClient() {
   }
 
   return (
-    <div className="space-y-6">
-      <DisclaimerBanner text={PLANCHECK_DISCLAIMER} />
+    <div className="space-y-10">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
+        <div className="min-w-0">
+          <NoticeBar text={PLANCHECK_DISCLAIMER} />
 
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            City of Los Angeles · residential zoning
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Pre-check a drawing set</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Upload a PDF or DXF set. Software reads the lot area, heights, setbacks, floor area,
-            parking and unit facts from the sheets; deterministic rules then check each one against
-            the LAMC and mark the sheets. Below-threshold readings are reported as &quot;needs
-            info&quot;, never guessed.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {billing === "stripe" && (
-            <>
-              <Badge variant="outline" className="gap-1" data-credits={me?.credits ?? ""}>
-                <Coins className="size-3" aria-hidden="true" />
-                {me ? `${me.credits ?? 0} credit${me.credits === 1 ? "" : "s"}` : "credits …"}
-              </Badge>
-              <Button type="button" size="sm" variant="outline" onClick={buyCredits}>
-                Buy credits
-              </Button>
-            </>
-          )}
-          {auth === "clerk" && <AccountMenu me={me} />}
-        </div>
-      </header>
-
-      <form onSubmit={onSubmit} className="space-y-6" noValidate>
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={onDrop}
-          className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center transition-colors",
-            dragging ? "border-foreground bg-accent" : "border-border bg-muted/30",
-          )}
-          data-dropzone
-        >
-          <FileUp className="size-6 text-muted-foreground" aria-hidden="true" />
-          <p className="text-sm">
-            Drop a <span className="font-mono">.pdf</span> or <span className="font-mono">.dxf</span>{" "}
-            here, or
-          </p>
-          <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
-            Choose file
-          </Button>
-          <input
-            ref={inputRef}
-            id="plancheck-file"
-            name="file"
-            type="file"
-            accept=".pdf,.dxf,application/pdf,image/vnd.dxf"
-            className="sr-only"
-            onChange={(e) => pick(e.target.files?.[0])}
-            aria-label="Drawing set (PDF or DXF)"
-          />
-          <p className="text-xs text-muted-foreground">
-            Up to {maxMb} MB. Vector PDFs exported from CAD read best; scanned sets need the vision
-            backend.
-          </p>
-          {file && (
-            <p className="mt-1 text-sm" data-selected-file={file.name}>
-              <span className="font-medium">{file.name}</span>{" "}
-              <span className="text-muted-foreground">({formatBytes(file.size)})</span>
+          <header className="mt-8">
+            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+              City of Los Angeles · residential zoning
             </p>
-          )}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
-          <div className="space-y-1.5">
-            <Label>Locate the site by</Label>
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              value={locator}
-              onValueChange={(v) => v && setLocator(v as Locator)}
-              aria-label="Locate the site by address or APN"
-            >
-              <ToggleGroupItem value="address" data-locator="address">
-                Address
-              </ToggleGroupItem>
-              <ToggleGroupItem value="apn" data-locator="apn">
-                APN
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
-          {locator === "address" ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="plancheck-address">Street address in the City of Los Angeles</Label>
-              <Input
-                id="plancheck-address"
-                name="address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="605 S Irving Blvd, Los Angeles, CA 90005"
-                autoComplete="street-address"
-                required
-              />
-            </div>
-          ) : (
-            <div className="space-y-1.5">
-              <Label htmlFor="plancheck-apn">Assessor parcel number</Label>
-              <Input
-                id="plancheck-apn"
-                name="apn"
-                value={apn}
-                onChange={(e) => setApn(e.target.value)}
-                placeholder="5503-016-001"
-                inputMode="numeric"
-                aria-invalid={apn.trim().length > 0 && apnNormalised === null}
-                required
-              />
-              {apn.trim().length > 0 && apnNormalised === null && (
-                <p className="text-xs text-destructive">Use the 4-3-3 form, e.g. 5503-016-001.</p>
-              )}
-            </div>
-          )}
-        </div>
-
-        {locator === "address" && (
-          <div className="flex flex-wrap gap-2">
-            {EXAMPLE_SITES.map((site) => (
-              <Button
-                key={site.id}
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={() => setAddress(site.address)}
-                title={site.hint}
-              >
-                {site.name}
-              </Button>
-            ))}
-          </div>
-        )}
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="project-type">Project type</Label>
-            <Select
-              value={projectType}
-              onValueChange={(v) => setProjectType(v as ProjectType)}
-            >
-              <SelectTrigger id="project-type" className="w-full" data-project-type={projectType}>
-                <SelectValue placeholder="Let the drawings decide" />
-              </SelectTrigger>
-              <SelectContent>
-                {PROJECT_TYPES.map((t) => (
-                  <SelectItem key={t} value={t} data-project-type-option={t}>
-                    {PROJECT_TYPE_LABELS[t]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Selects which facts are relevant (e.g. ADU standards). Optional.
+            <h1 className="mt-1.5 text-[28px] font-semibold tracking-tight leading-9">
+              Pre-check a drawing set
+            </h1>
+            <p className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">
+              Upload a PDF or DXF set. The facts are read from the sheets, deterministic rules check
+              each one against the LAMC, and the findings are marked on the drawings.
             </p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="include-summary">Written summary</Label>
-            <label
-              htmlFor="include-summary"
-              className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
-            >
+          </header>
+
+          <form onSubmit={onSubmit} className="mt-8 space-y-9" noValidate>
+            <Step n={1} title="Drawing set" hint={`PDF or DXF, up to ${maxMb} MB. Vector PDFs exported from CAD read best; scanned sets need the vision backend.`}>
               <input
-                id="include-summary"
-                type="checkbox"
-                checked={includeSummary}
-                onChange={(e) => setIncludeSummary(e.target.checked)}
-                className="size-4"
+                ref={inputRef}
+                id="plancheck-file"
+                name="file"
+                type="file"
+                accept=".pdf,.dxf,application/pdf,image/vnd.dxf"
+                className="sr-only"
+                onChange={(e) => pick(e.target.files?.[0])}
+                aria-label="Drawing set (PDF or DXF)"
               />
-              Include the plain-English summary (explains; never decides)
-            </label>
-          </div>
+              {file ? (
+                <div
+                  className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3"
+                  data-selected-file={file.name}
+                  data-dropzone
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={onDrop}
+                >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
+                    <FileText className="size-4 text-muted-foreground" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{file.name}</p>
+                    <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
+                  </div>
+                  <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+                    Change
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => setFile(null)}
+                    aria-label="Remove file"
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                </div>
+              ) : (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={onDrop}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
+                    dragging ? "border-primary bg-primary/5" : "border-border bg-card hover:border-foreground/30",
+                  )}
+                  data-dropzone
+                >
+                  <span className="grid size-10 place-items-center rounded-full bg-muted">
+                    <UploadCloud className="size-5 text-muted-foreground" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium">Drop the drawing set here</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">or</p>
+                  </div>
+                  <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+                    Choose a file
+                  </Button>
+                </div>
+              )}
+            </Step>
+
+            <Step n={2} title="Site" hint="The parcel the drawings belong to. Zoning comes from public GIS layers; ZIMAS is never scraped.">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <div
+                  role="group"
+                  aria-label="Locate the site by address or APN"
+                  className="flex h-9 shrink-0 self-start rounded-lg bg-muted p-0.5 text-sm"
+                >
+                  {(["address", "apn"] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      data-locator={opt}
+                      aria-pressed={locator === opt}
+                      onClick={() => setLocator(opt)}
+                      className={cn(
+                        "rounded-md px-3 transition-colors",
+                        locator === opt
+                          ? "bg-card font-medium shadow-sm"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {opt === "address" ? "Address" : "APN"}
+                    </button>
+                  ))}
+                </div>
+                {locator === "address" ? (
+                  <div className="min-w-0 flex-1">
+                    <Label htmlFor="plancheck-address" className="sr-only">
+                      Street address in the City of Los Angeles
+                    </Label>
+                    <Input
+                      id="plancheck-address"
+                      name="address"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Street address in the City of Los Angeles"
+                      autoComplete="street-address"
+                      required
+                    />
+                  </div>
+                ) : (
+                  <div className="min-w-0 flex-1">
+                    <Label htmlFor="plancheck-apn" className="sr-only">
+                      Assessor parcel number
+                    </Label>
+                    <Input
+                      id="plancheck-apn"
+                      name="apn"
+                      value={apn}
+                      onChange={(e) => setApn(e.target.value)}
+                      placeholder="Assessor parcel number, e.g. 5503-016-001"
+                      inputMode="numeric"
+                      aria-invalid={apn.trim().length > 0 && apnNormalised === null}
+                      required
+                    />
+                    {apn.trim().length > 0 && apnNormalised === null && (
+                      <p className="mt-1 text-xs text-destructive">Use the 4-3-3 form, e.g. 5503-016-001.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+              {locator === "address" && (
+                <p className="mt-2 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                  Try
+                  {EXAMPLE_SITES.map((site, i) => (
+                    <span key={site.id}>
+                      <button
+                        type="button"
+                        className="font-medium text-foreground/80 underline-offset-4 hover:underline"
+                        onClick={() => setAddress(site.address)}
+                        title={site.hint}
+                      >
+                        {site.name}
+                      </button>
+                      {i < EXAMPLE_SITES.length - 1 ? "," : ""}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </Step>
+
+            <Step n={3} title="Project" hint="Optional. The project type selects which rules apply, for example the ADU standards.">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="project-type" className="sr-only">
+                    Project type
+                  </Label>
+                  <Select value={projectType} onValueChange={(v) => setProjectType(v as ProjectType)}>
+                    <SelectTrigger id="project-type" className="w-full" data-project-type={projectType}>
+                      <SelectValue placeholder="Project type: let the drawings decide" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PROJECT_TYPES.map((t) => (
+                        <SelectItem key={t} value={t} data-project-type-option={t}>
+                          {PROJECT_TYPE_LABELS[t]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <label
+                  htmlFor="include-summary"
+                  className="flex h-9 cursor-pointer items-center gap-2.5 rounded-md border bg-card px-3 text-sm"
+                >
+                  <input
+                    id="include-summary"
+                    type="checkbox"
+                    checked={includeSummary}
+                    onChange={(e) => setIncludeSummary(e.target.checked)}
+                    className="size-4 accent-primary"
+                  />
+                  Include the written summary
+                </label>
+              </div>
+            </Step>
+
+            {error && <SubmitErrorAlert error={error} billing={billing} onBuy={buyCredits} />}
+
+            <div className="flex flex-wrap items-center gap-4 border-t pt-6">
+              <Button type="submit" size="lg" disabled={!canSubmit} data-submit>
+                {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
+                {submitting ? "Uploading…" : "Run pre-check"}
+              </Button>
+              <span className="text-xs text-muted-foreground">
+                Nothing is submitted to ePlanLA. A licensed professional files the application.
+              </span>
+            </div>
+          </form>
         </div>
 
-        {error && <SubmitErrorAlert error={error} billing={billing} onBuy={buyCredits} />}
+        <aside className="space-y-6 lg:pt-14">
+          {(billing === "stripe" || auth === "clerk") && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4">
+              {billing === "stripe" && (
+                <>
+                  <span className="inline-flex items-center gap-1.5 text-sm" data-credits={me?.credits ?? ""}>
+                    <Coins className="size-4 text-muted-foreground" aria-hidden="true" />
+                    {me ? `${me.credits ?? 0} credit${me.credits === 1 ? "" : "s"}` : "credits …"}
+                  </span>
+                  <Button type="button" size="sm" variant="outline" onClick={buyCredits} className="ml-auto">
+                    Buy credits
+                  </Button>
+                </>
+              )}
+              {auth === "clerk" && <AccountMenu me={me} />}
+            </div>
+          )}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" size="lg" disabled={!canSubmit} data-submit>
-            {submitting ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            ) : (
-              <ArrowRight aria-hidden="true" />
-            )}
-            {submitting ? "Uploading…" : "Run pre-check"}
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            Nothing is submitted to ePlanLA. ZIMAS is never scraped; zoning comes from public GIS
-            layers.
-          </span>
-        </div>
-      </form>
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              What happens
+            </h2>
+            <ol className="mt-3 space-y-3.5">
+              {WHAT_HAPPENS.map(([title, text], i) => (
+                <li key={title} className="flex gap-3">
+                  <span className="tnum mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium">{title}</p>
+                    <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-      {jobs && jobs.length > 0 && <RecentJobs jobs={jobs} />}
+          {jobs && jobs.length > 0 && <RecentJobs jobs={jobs} />}
+        </aside>
+      </div>
 
       <DisclaimerBanner text={PLANCHECK_DISCLAIMER} />
     </div>
+  );
+}
+
+function Step({
+  n,
+  title,
+  hint,
+  children,
+}: {
+  n: number;
+  title: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-x-4 gap-y-3 sm:grid-cols-[2rem_minmax(0,1fr)]" aria-label={`${n}. ${title}`}>
+      <span className="tnum hidden size-7 place-items-center rounded-full border bg-card text-xs font-semibold sm:grid">
+        {n}
+      </span>
+      <div className="min-w-0">
+        <h2 className="text-[15px] font-semibold">
+          <span className="sm:hidden">{n}. </span>
+          {title}
+        </h2>
+        <p className="mt-0.5 mb-3 text-xs leading-5 text-muted-foreground">{hint}</p>
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -471,13 +570,11 @@ function AccountMenu({ me }: { me: MeResponse | null }) {
               </p>
             </>
           ) : (
-            <p className="text-muted-foreground">
-              Not signed in. The API answered 401 or is unreachable.
-            </p>
+            <p className="text-muted-foreground">Not signed in. The API answered 401 or is unreachable.</p>
           )}
           <p className="mt-2 text-muted-foreground">
-            Tokens come from <span className="font-mono">window.Clerk.session.getToken()</span>{" "}
-            when the Clerk script is loaded, else from{" "}
+            Tokens come from <span className="font-mono">window.Clerk.session.getToken()</span> when the
+            Clerk script is loaded, else from{" "}
             <span className="font-mono">localStorage.{DEV_TOKEN_STORAGE_KEY}</span>.
           </p>
         </div>
@@ -488,30 +585,40 @@ function AccountMenu({ me }: { me: MeResponse | null }) {
 
 function RecentJobs({ jobs }: { jobs: JobStatus[] }) {
   return (
-    <section className="rounded-lg border p-4" data-recent-jobs={jobs.length}>
-      <h2 className="text-sm font-semibold">Recent plan checks</h2>
-      <ul className="mt-2 divide-y text-sm">
-        {jobs.map((j) => (
-          <li key={j.job_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <Link
-              href={`/plancheck/${encodeURIComponent(j.job_id)}`}
-              className="min-w-0 truncate font-medium underline-offset-4 hover:underline"
-            >
-              {j.input.filename}
-            </Link>
-            <span className="truncate text-xs text-muted-foreground">
-              {j.input.address ?? j.input.apn}
-            </span>
-            <span className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Badge variant={j.status === "failed" ? "destructive" : "secondary"} className="font-mono">
-                {j.status === "done" || j.status === "failed"
-                  ? j.status
-                  : JOB_STEP_LABELS[j.progress.step] ?? j.status}
-              </Badge>
-              {formatDateTime(j.created_at)}
-            </span>
-          </li>
-        ))}
+    <section className="rounded-xl border bg-card p-5" data-recent-jobs={jobs.length}>
+      <h2 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+        Recent checks
+      </h2>
+      <ul className="mt-2 divide-y">
+        {jobs.map((j) => {
+          const failed = j.status === "failed";
+          const running = j.status !== "done" && !failed;
+          return (
+            <li key={j.job_id} className="py-2.5">
+              <Link
+                href={`/plancheck/${encodeURIComponent(j.job_id)}`}
+                className="group block min-w-0"
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "size-1.5 shrink-0 rounded-full",
+                      failed ? "bg-fail" : running ? "bg-warn" : "bg-pass",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate text-sm font-medium group-hover:underline">
+                    {j.input.address ?? j.input.apn ?? j.input.filename}
+                  </span>
+                </span>
+                <span className="mt-0.5 block truncate pl-3.5 text-xs text-muted-foreground">
+                  {j.input.filename} ·{" "}
+                  {failed ? "failed" : running ? JOB_STEP_LABELS[j.progress.step] ?? j.status : formatDateTime(j.created_at)}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

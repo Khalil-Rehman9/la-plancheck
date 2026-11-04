@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 /** `/report?address=...` or `/report?apn=...`. The client part reads the query string. */
 export default function ReportPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8">
       <Suspense fallback={<ReportSkeleton />}>
         <ReportPageClient />
       </Suspense>

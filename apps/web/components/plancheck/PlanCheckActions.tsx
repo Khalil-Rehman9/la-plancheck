@@ -1,13 +1,13 @@
 "use client";
 
-import { Download, FileJson, Printer } from "lucide-react";
+import { Braces, FileDown, Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { absoluteApiUrl, jobReportJsonUrl, jobReportPdfUrl } from "@/lib/api";
 import type { PlanCheckReport } from "@/lib/plancheck";
 
 /**
- * "Download report.pdf", "Download report.json" and "Print".
+ * "PDF report", "JSON" and print.
  *
  * The downloads are plain links to the API (`links.pdf` / `links.json`, falling back to the URL
  * builders), made absolute with `absoluteApiUrl`. In Clerk auth mode the browser cannot attach a
@@ -18,22 +18,28 @@ export function PlanCheckActions({ report }: { report: Pick<PlanCheckReport, "jo
   const pdfHref = absoluteApiUrl(report.links?.pdf ?? jobReportPdfUrl(report.job_id));
   const jsonHref = absoluteApiUrl(report.links?.json ?? jobReportJsonUrl(report.job_id));
   return (
-    <div className="print-hidden flex flex-wrap gap-2">
-      <Button variant="outline" size="sm" asChild>
+    <div className="print-hidden flex flex-wrap items-center gap-2">
+      <Button size="sm" asChild>
         <a href={pdfHref} download={`la-plancheck-${report.job_id}.pdf`} data-download="report.pdf">
-          <Download aria-hidden="true" />
-          Download report.pdf
+          <FileDown aria-hidden="true" />
+          PDF report
         </a>
       </Button>
       <Button variant="outline" size="sm" asChild>
         <a href={jsonHref} download={`la-plancheck-${report.job_id}.json`} data-download="report.json">
-          <FileJson aria-hidden="true" />
-          Download report.json
+          <Braces aria-hidden="true" />
+          JSON
         </a>
       </Button>
-      <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        onClick={() => window.print()}
+        aria-label="Print"
+        title="Print"
+      >
         <Printer aria-hidden="true" />
-        Print
       </Button>
     </div>
   );

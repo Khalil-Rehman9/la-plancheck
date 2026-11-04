@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 /** `/plancheck`: upload a drawing set and start a plan-check job. */
 export default function PlanCheckPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <PlanCheckUploadClient />
       </Suspense>

@@ -58,11 +58,14 @@ export function presentStatuses(findings: readonly Finding[]): FindingStatus[] {
   return FINDING_STATUSES.filter((s) => counts[s] > 0);
 }
 
+const SINGULAR_UNITS: Record<string, string> = { spaces: "space", units: "unit", stories: "story" };
+
 function formatQuantity(value: number | string | null, unit: string | null): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "number") {
     const text = value.toLocaleString("en-US", { maximumFractionDigits: 2 });
-    return unit ? `${text} ${unit}` : text;
+    const u = unit && value === 1 ? (SINGULAR_UNITS[unit.toLowerCase()] ?? unit) : unit;
+    return u ? `${text} ${u}` : text;
   }
   return unit ? `${value} ${unit}` : value;
 }

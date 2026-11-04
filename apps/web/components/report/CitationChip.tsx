@@ -1,39 +1,38 @@
 import { ExternalLink } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Citation } from "@/lib/api";
 import { citationLabel } from "@/lib/zoning";
+import { cn } from "@/lib/utils";
 
 /**
- * Small "LAMC 12.21.1 A.1" chip; links to the code when a URL is known, tooltip shows the title.
- * Long citations wrap instead of inheriting Badge's `whitespace-nowrap shrink-0`, so a chip can
- * never force a flex-wrap row or grid cell wider than the viewport. The span fallback is
- * focusable when it carries a tooltip so the title is reachable without a mouse.
+ * Quiet code reference, e.g. "LAMC 12.21.1 A.1": a text link when the code URL is known, plain
+ * text otherwise. The section title is available on hover and to screen readers.
  */
-export function CitationChip({ citation }: { citation: Citation }) {
+export function CitationChip({ citation, className }: { citation: Citation; className?: string }) {
   const label = citationLabel(citation);
-  const chip = (
-    <Badge
-      variant="outline"
-      className="h-auto max-w-full shrink font-mono text-[11px] font-normal whitespace-normal text-left"
-      asChild={!!citation.url}
-    >
-      {citation.url ? (
-        <a href={citation.url} target="_blank" rel="noreferrer noopener">
-          {label}
-          <ExternalLink aria-hidden="true" />
-        </a>
-      ) : (
-        <span tabIndex={citation.title ? 0 : undefined}>{label}</span>
-      )}
-    </Badge>
+  const classes = cn(
+    "tnum inline-flex max-w-full items-center gap-1 align-baseline text-xs leading-5 text-muted-foreground",
+    citation.url && "underline-offset-2 hover:text-foreground hover:underline",
+    className,
   );
-  if (!citation.title) return chip;
+  const title = citation.title ?? undefined;
+  const inner = (
+    <>
+      <span className="truncate">{label}</span>
+      {citation.title && <span className="sr-only">, {citation.title}</span>}
+    </>
+  );
+  if (citation.url) {
+    return (
+      <a href={citation.url} target="_blank" rel="noreferrer noopener" title={title} className={classes}>
+        {inner}
+        <ExternalLink className="size-3 shrink-0 opacity-60" aria-hidden="true" />
+      </a>
+    );
+  }
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{chip}</TooltipTrigger>
-      <TooltipContent>{citation.title}</TooltipContent>
-    </Tooltip>
+    <span title={title} className={classes}>
+      {inner}
+    </span>
   );
 }

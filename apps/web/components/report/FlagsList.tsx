@@ -1,93 +1,127 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { FlagStatus, ReportFlag } from "@/lib/api";
-import { groupFlags, severityClass, statusLabel } from "@/lib/zoning";
+import type { FlagSeverity, ReportFlag } from "@/lib/api";
+import { flagBuckets, flagDetail, shortFlagLabel } from "@/lib/report-summary";
 import { cn } from "@/lib/utils";
 import { CitationChip } from "./CitationChip";
+import { SectionHeading } from "./SectionHeading";
 
-const GROUP_TITLES: Record<FlagStatus, { title: string; blurb: string }> = {
-  yes: { title: "Applies to this parcel", blurb: "Overlays and hazards that intersect the lot." },
-  unknown: {
-    title: "Unknown",
-    blurb: "The dataset is not loaded in the current data mode. Check ZIMAS.",
-  },
-  no: { title: "Does not apply", blurb: "Checked, nothing intersects the lot." },
+const SEVERITY: Record<FlagSeverity, { dot: string; label: string }> = {
+  blocker: { dot: "bg-fail", label: "Likely blocker" },
+  caution: { dot: "bg-warn", label: "Adds review steps" },
+  info: { dot: "bg-neutral-ink/60", label: "Note" },
 };
 
-function FlagRow({ flag }: { flag: ReportFlag }) {
-  const muted = flag.status === "no";
+function AppliesRow({ flag }: { flag: ReportFlag }) {
+  const detail = flagDetail(flag);
+  const sev = SEVERITY[flag.severity] ?? SEVERITY.info;
   return (
-    <li
-      className={cn(
-        // min-w-0: grid items default to min-width:auto, which lets the nowrap badges below
-        // force the row (and the page) wider than a phone viewport.
-        "min-w-0 rounded-md border border-l-4 p-3",
-        muted ? "border-l-border" : severityClass(flag.severity, "border"),
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={cn("font-medium", muted && "text-muted-foreground")}>{flag.label}</span>
-        <Badge
-          variant="outline"
-          className={cn(!muted && severityClass(flag.severity))}
-          title={`Severity: ${flag.severity}`}
-        >
-          {muted ? statusLabel(flag.status) : flag.severity}
-        </Badge>
-        {flag.status === "unknown" && <Badge variant="secondary">unknown</Badge>}
-        {flag.citation && <CitationChip citation={flag.citation} />}
-      </div>
-      {!muted && (
-        <div className="mt-2 space-y-1 text-sm">
-          {flag.explanation && <p>{flag.explanation}</p>}
-          {flag.impact && (
-            <p className="text-muted-foreground">
-              <span className="font-medium text-foreground">Impact: </span>
-              {flag.impact}
-            </p>
+    <li className="flex gap-3.5 px-5 py-4" data-flag={flag.key} data-severity={flag.severity}>
+      <span className={cn("mt-[7px] size-2 shrink-0 rounded-full", sev.dot)} aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <h3 className="text-sm font-semibold">{shortFlagLabel(flag.label)}</h3>
+          {detail && detail !== flag.label && (
+            <span className="text-sm text-muted-foreground">{detail}</span>
           )}
+          <span className="ml-auto text-xs text-muted-foreground">{sev.label}</span>
         </div>
-      )}
-      {flag.source_dataset && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Source dataset: <span className="font-mono">{flag.source_dataset}</span>
-        </p>
-      )}
+        {flag.explanation && <p className="mt-1.5 text-sm leading-6 text-foreground/90">{flag.explanation}</p>}
+        {flag.impact && (
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            <span className="font-medium text-foreground/80">For a project: </span>
+            {flag.impact}
+          </p>
+        )}
+        {flag.citation && (
+          <div className="mt-2">
+            <CitationChip citation={flag.citation} />
+          </div>
+        )}
+      </div>
     </li>
   );
 }
 
-/** Flags grouped yes / unknown / no with severity colouring and explanations. */
-export function FlagsList({ flags }: { flags: ReportFlag[] }) {
-  const grouped = groupFlags(flags);
-  const order: FlagStatus[] = ["yes", "unknown", "no"];
+function ChipList({
+  title,
+  note,
+  flags,
+  tone,
+}: {
+  title: string;
+  note?: string;
+  flags: ReportFlag[];
+  tone: "absent" | "unknown";
+}) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Overlays and hazards</CardTitle>
-        <CardDescription>
-          {grouped.yes.length} apply, {grouped.unknown.length} unknown, {grouped.no.length} do
-          not apply. Severity: blocker (red), caution (amber), info (slate).
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {order.map((status) =>
-          grouped[status].length === 0 ? null : (
-            <section key={status}>
-              <h3 className="text-sm font-semibold">{GROUP_TITLES[status].title}</h3>
-              <p className="text-xs text-muted-foreground">{GROUP_TITLES[status].blurb}</p>
-              <ul className={cn("mt-2 grid gap-2", status === "no" && "sm:grid-cols-2")}>
-                {grouped[status].map((flag) => (
-                  <FlagRow key={flag.key} flag={flag} />
-                ))}
-              </ul>
-            </section>
-          ),
-        )}
-        {flags.length === 0 && (
-          <p className="text-sm text-muted-foreground">No overlay or hazard datasets were checked.</p>
-        )}
-      </CardContent>
-    </Card>
+    <div className="mt-5">
+      <h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+        {title} <span className="tnum font-normal">({flags.length})</span>
+      </h3>
+      {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {flags.map((f) => (
+          <li
+            key={f.key}
+            data-flag={f.key}
+            data-flag-status={f.status}
+            title={f.label}
+            className={cn(
+              "rounded-md border px-2 py-1 text-xs",
+              tone === "absent"
+                ? "bg-card text-muted-foreground"
+                : "border-dashed bg-transparent text-muted-foreground/90",
+            )}
+          >
+            {shortFlagLabel(f.label)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Overlays and hazards: what applies (with what it means), what was checked and absent, what could not be evaluated. */
+export function FlagsList({ flags, id = "overlays" }: { flags: ReportFlag[]; id?: string }) {
+  const buckets = flagBuckets(flags);
+  const evaluated = buckets.applies.length + buckets.absent.length;
+  return (
+    <section id={id} className="scroll-mt-20" data-flags={flags.length}>
+      <SectionHeading
+        title="Overlays and hazards"
+        description="Map layers that add review steps, limits or reports to a project on this lot."
+        aside={
+          <span className="tnum text-xs text-muted-foreground">
+            {buckets.applies.length} apply · {buckets.absent.length} not present ·{" "}
+            {buckets.unknown.length} not evaluated
+          </span>
+        }
+      />
+      {evaluated === 0 && buckets.unknown.length === 0 ? (
+        <p className="rounded-xl border bg-card px-5 py-4 text-sm text-muted-foreground">
+          No overlay or hazard datasets were checked.
+        </p>
+      ) : buckets.applies.length === 0 ? (
+        <p className="rounded-xl border bg-card px-5 py-4 text-sm text-muted-foreground">
+          None of the {evaluated} layers checked intersects this lot.
+        </p>
+      ) : (
+        <ul className="divide-y rounded-xl border bg-card">
+          {buckets.applies.map((f) => (
+            <AppliesRow key={f.key} flag={f} />
+          ))}
+        </ul>
+      )}
+      {buckets.absent.length > 0 && (
+        <ChipList title="Checked, not present" flags={buckets.absent} tone="absent" />
+      )}
+      {buckets.unknown.length > 0 && (
+        <ChipList
+          title="Not evaluated"
+          note="These layers are not loaded in the current data source. Check them on ZIMAS before relying on this report."
+          flags={buckets.unknown}
+          tone="unknown"
+        />
+      )}
+    </section>
   );
 }

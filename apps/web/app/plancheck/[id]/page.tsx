@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 /** `/plancheck/{job_id}`: polls the job and renders the plan-check report. Pre-check, not approval. */
 export default function PlanCheckJobPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
       <Suspense fallback={<ReportSkeleton />}>
         <PlanCheckJobClient />
       </Suspense>

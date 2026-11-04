@@ -7,7 +7,6 @@ import { AddressForm } from "@/components/AddressForm";
 import { ReportError } from "@/components/report/ReportError";
 import { ReportSkeleton } from "@/components/report/ReportSkeleton";
 import { ReportView } from "@/components/report/ReportView";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { fetchFeasibility, type FeasibilityReport, type FeasibilityRequest } from "@/lib/api";
 
 type State =
@@ -54,13 +53,13 @@ export function ReportPageClient() {
 
   if (state.status === "idle") {
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
-        <Alert>
-          <AlertTitle>No address given</AlertTitle>
-          <AlertDescription>
-            Add <code>?address=...</code> or <code>?apn=...</code> to the URL, or use the form.
-          </AlertDescription>
-        </Alert>
+      <div className="mx-auto max-w-2xl space-y-4 py-10">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Check a parcel</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Enter a street address in the City of Los Angeles, or an assessor parcel number.
+          </p>
+        </div>
         <AddressForm />
       </div>
     );
@@ -68,7 +67,7 @@ export function ReportPageClient() {
 
   return (
     <div className="space-y-6">
-      <div className="print-hidden">
+      <div className="print-hidden max-w-2xl">
         <AddressForm key={query} initialValue={query} compact />
       </div>
       {state.status === "loading" && <ReportSkeleton />}

@@ -1,27 +1,58 @@
-import { Badge } from "@/components/ui/badge";
 import { findingStatusLabel, type MarkupStatus } from "@/lib/plancheck";
 import { cn } from "@/lib/utils";
 
-const STATUS_CLASSES: Record<MarkupStatus, string> = {
-  fail: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200",
-  needs_info:
-    "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  pass: "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200",
-  not_applicable:
-    "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
-  fact: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200",
+const PILL: Record<MarkupStatus, string> = {
+  fail: "bg-fail-soft text-fail",
+  needs_info: "bg-warn-soft text-warn",
+  pass: "bg-pass-soft text-pass",
+  not_applicable: "bg-neutral-soft text-neutral-ink",
+  fact: "bg-fact-soft text-fact",
 };
 
-/** Tailwind classes for a finding / markup status (fail red, needs_info amber, pass green, ...). */
-export function statusClass(status: MarkupStatus): string {
-  return STATUS_CLASSES[status] ?? STATUS_CLASSES.not_applicable;
+const DOT: Record<MarkupStatus, string> = {
+  fail: "bg-fail",
+  needs_info: "bg-warn",
+  pass: "bg-pass",
+  not_applicable: "bg-neutral-ink/60",
+  fact: "bg-fact",
+};
+
+const TEXT: Record<MarkupStatus, string> = {
+  fail: "text-fail",
+  needs_info: "text-warn",
+  pass: "text-pass",
+  not_applicable: "text-neutral-ink",
+  fact: "text-fact",
+};
+
+/** Tailwind classes for a status pill (fail red, needs_info amber, pass green, ...). */
+export function statusClass(status: MarkupStatus, part: "pill" | "dot" | "text" = "pill"): string {
+  const table = part === "dot" ? DOT : part === "text" ? TEXT : PILL;
+  return table[status] ?? table.not_applicable;
 }
 
-/** Coloured status pill, e.g. "Fail", "Needs info". Never says "approved" or "compliant". */
+/** Small coloured status pill, e.g. "Fail", "Needs info". Never says "approved" or "compliant". */
 export function StatusBadge({ status, className }: { status: MarkupStatus; className?: string }) {
   return (
-    <Badge variant="outline" className={cn(statusClass(status), className)} data-status={status}>
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center rounded px-1.5 py-px text-[11px] font-semibold tracking-wide uppercase",
+        statusClass(status),
+        className,
+      )}
+      data-status={status}
+    >
       {findingStatusLabel(status)}
-    </Badge>
+    </span>
+  );
+}
+
+/** Coloured dot for a status. */
+export function StatusDot({ status, className }: { status: MarkupStatus; className?: string }) {
+  return (
+    <span
+      className={cn("inline-block size-2 shrink-0 rounded-full", statusClass(status, "dot"), className)}
+      aria-hidden="true"
+    />
   );
 }
