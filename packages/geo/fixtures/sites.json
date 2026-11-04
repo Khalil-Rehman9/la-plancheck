@@ -1,0 +1,87 @@
+{
+  "provenance": "Hand-entered from public knowledge of three landmark properties (Getty House, Ennis House, a Venice Ocean Front Walk lot). Expected values are UNVERIFIED until `make record-fixtures` re-records them from the live GeoHub / LA County services and sets verified: true. APNs below are placeholders consistent with the hand-built parcels.geojson, not confirmed Assessor numbers. Layers with no hand-built geometry (liquefaction, Alquist-Priolo, flood, transit, methane, oil, landslide, fault study, CPIO, ICO) ship no fixture file, so their flags resolve to `unknown` rather than asserting `no`.",
+  "recorded_at": null,
+  "sites": [
+    {
+      "id": "getty_house",
+      "label": "Getty House (official Mayor's residence), Windsor Square",
+      "address": "605 S Irving Blvd, Los Angeles, CA 90005",
+      "expected": {
+        "zone_string": "R1-1",
+        "zone_class": "R1",
+        "height_district": "1",
+        "apn": "5503-016-001",
+        "lot_area_sqft_approx": 39000,
+        "flags_yes": [
+          "hpoz"
+        ],
+        "flags_no": [
+          "hillside_area",
+          "vhfhsz",
+          "coastal_zone",
+          "specific_plan"
+        ],
+        "hpoz_name": "Windsor Square",
+        "community_plan_area": "Wilshire"
+      },
+      "verified": false,
+      "recorded_at": null,
+      "notes": "Large ~0.9 acre flat lot. Windsor Square HPOZ (adopted 2004). Council district (5 in the fixture) is unverified after the 2021 redistricting."
+    },
+    {
+      "id": "ennis_house",
+      "label": "Ennis House (Frank Lloyd Wright, 1924), Los Feliz hills",
+      "address": "2607 Glendower Ave, Los Angeles, CA 90027",
+      "expected": {
+        "zone_string": "R1-1",
+        "zone_class": "R1",
+        "height_district": "1",
+        "apn": "5589-009-001",
+        "lot_area_sqft_approx": 21600,
+        "flags_yes": [
+          "hillside_area",
+          "vhfhsz",
+          "historic_resource"
+        ],
+        "flags_no": [
+          "hpoz",
+          "coastal_zone",
+          "specific_plan"
+        ],
+        "historic_resource_name": "Ennis House",
+        "hcm_number": 149,
+        "community_plan_area": "Hollywood"
+      },
+      "verified": false,
+      "recorded_at": null,
+      "notes": "Historic-Cultural Monument #149 (declared 1976). ~0.5 acre hillside lot inside the LAMC 12.03 Hillside Area and the Very High Fire Hazard Severity Zone. The live zoning string may carry a hillside suffix (e.g. R1-1-H); re-check after recording."
+    },
+    {
+      "id": "venice_ofw",
+      "label": "Venice Ocean Front Walk lot",
+      "address": "2509 Ocean Front Walk, Los Angeles, CA 90291",
+      "expected": {
+        "zone_string": "RD1.5-1-O",
+        "zone_class": "RD1.5",
+        "height_district": "1",
+        "apn": "4226-013-012",
+        "lot_area_sqft_approx": 2700,
+        "flags_yes": [
+          "coastal_zone",
+          "specific_plan"
+        ],
+        "flags_no": [
+          "hillside_area",
+          "vhfhsz",
+          "hpoz"
+        ],
+        "specific_plan_name": "Venice Coastal Zone",
+        "coastal_permit_jurisdiction": "Dual",
+        "community_plan_area": "Venice"
+      },
+      "verified": false,
+      "recorded_at": null,
+      "notes": "Narrow ~30 x 90 ft beachfront lot. Venice Coastal Zone Specific Plan (Ord. 172,897) and the Coastal Zone dual-permit area west of the appealable boundary. Liquefaction status not asserted (Venice is partly within CGS liquefaction zones; re-check after recording)."
+    }
+  ]
+}

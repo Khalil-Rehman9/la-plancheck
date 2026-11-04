@@ -1,0 +1,37 @@
+SYNTHETIC EXAMPLE - NOT A REAL LADBS CORRECTION LETTER
+This letter was invented for the la-plancheck test suite. The address, APN, permit number and
+names below are fictitious. Only LAMC / Government Code section numbers are real references.
+
+Department of Building and Safety - Zoning Plan Check Corrections (synthetic)
+Project address: 0002 Fictitious Test Boulevard, Los Angeles, CA 90000
+APN: 0000-000-002
+Permit application: 24010-10000-00003
+Applicant: Sam Specimen
+Owner: Example Holdings (not a real company)
+Project: New six-unit apartment building (small multi-family), RD1.5-1 zone, Coastal Zone
+
+Please address the following zoning items and resubmit the corrected sheets.
+
+1. State the lot area and the number of dwelling units on the cover sheet and show the lot
+   area per dwelling unit against the RD1.5 minimum per LAMC 12.09.1 C.4.
+
+2. Provide the usable open space calculation per LAMC 12.21 G.2 for a building with six
+   dwelling units, with common and private open space identified on the plans.
+
+3. Provide a floor area ratio calculation for Height District 1 (buildable area times the
+   FAR) and show the buildable area used, per LAMC 12.21.1 A.1.
+
+4. The project is within the Coastal Zone. Obtain a Coastal Development Permit (or an exemption
+   determination) from City Planning under LAMC 12.20.2 and show the case number on the cover
+   sheet.
+
+5. Demonstrate Mello Act review for the demolition of the existing residential units under
+   Gov. Code 65590 and show the determination on the cover sheet.
+
+6. Show the required and provided parking count with the calculation per LAMC 12.21 A.4(a) and
+   identify tandem spaces assigned to the same unit per LAMC 12.21 A.5.
+
+7. Provide a copy of the recorded grant deed and the preliminary title report for the lot.
+
+End of corrections.
+Plan check engineer: C. Fictional

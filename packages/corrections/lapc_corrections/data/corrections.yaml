@@ -1,0 +1,652 @@
+# Curated table of corrections commonly issued by LADBS / City Planning for residential ZONING
+# items in the City of Los Angeles.
+#
+# Nothing in this file is a finding. The API shows rows under "Commonly cited for projects like
+# this" and never maps one to a Finding. The LLM explains; the versioned rule pack decides.
+#
+# Every row is a plain-English paraphrase of a typical correction item, cited to the LAMC or the
+# California Government Code (never a building code: CBC/CRC/ICC text is copyrighted and out of
+# scope). Every row is review_status needs_verification: the rows were written from knowledge of
+# LADBS correction sheets and the Zoning Code, and this build environment cannot reach American
+# Legal Publishing or ladbs.org. See README.md next to this file for the verification step
+# (compare each row with the published LAMC text / LADBS Information Bulletin, then set
+# review_status: verified with the ordinance or bulletin in `notes`).
+#
+# Correction texts are phrased as "show", "dimension", "provide", "demonstrate", "obtain
+# clearance". They never use approve-/comply- wording about the project: this is a pre-check,
+# not a determination (the loader enforces the banned words, see table.py).
+#
+# Versioning: never edit a published version in place. Bump `version` and `effective_date`.
+
+table_id: la_city_residential_zoning_corrections
+version: "2025.1"
+effective_date: 2025-01-01
+source_notes: >-
+  Paraphrased from the structure of public LADBS zoning correction sheets, City Planning
+  clearance conditions and the LAMC Chapter 1 Article 2 zoning text as of January 2025 (Baseline
+  Mansionization / Baseline Hillside Ordinances as amended 2017, State ADU law as renumbered
+  2025, SB 9 as amended by SB 450). All rows needs_verification; see README.md.
+
+# Shared citation URLs (American Legal chapter root for the LAMC; leginfo for the Gov. Code).
+source_urls:
+  lamc: &lamc_url https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640
+  gov_adu: &gov_adu_url https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=GOV&division=1.&title=7.&part=&chapter=13.
+  gov_sb9_65852_21: &gov_sb9_url https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65852.21
+  gov_sb9_66411_7: &gov_lot_split_url https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=66411.7
+  gov_ab2097: &gov_ab2097_url https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65863.2
+  gov_mello: &gov_mello_url https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65590
+  gov_vhfhsz: &gov_vhfhsz_url https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=51179
+
+corrections:
+  # ----------------------------------------------------------------------------- setbacks
+  - correction_id: zon.setback.dimension
+    topic: setbacks
+    text: Dimension all yards from the property lines to the nearest building wall, eave and projections on the site plan; show prevailing front-yard setback where it applies.
+    citation: {code: LAMC, section: "12.08 C", title: "R1 yards", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [setbacks]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.setback.prevailing_front
+    topic: setbacks
+    text: Provide a prevailing front yard study showing the front yard depth of every developed lot on the same side of the street in the block, with the resulting prevailing setback dimensioned on the site plan.
+    citation: {code: LAMC, section: "12.08 C.1", title: "R1 One-Family Zone - Front Yard (prevailing setback)", url: *lamc_url}
+    project_types: [single_family, duplex]
+    triggered_by: [setbacks]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.setback.projections
+    topic: setbacks
+    text: Dimension eaves, cornices, bay windows, chimneys, balconies, stairs and porches that project into a required yard and show that each stays within the projection allowances for that yard.
+    citation: {code: LAMC, section: "12.22 C.20", title: "Yards - Permitted projections and exceptions", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [setbacks]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.setback.side_yard_increase
+    topic: setbacks
+    text: Where the building has more than two stories, dimension the additional side yard width required for each story above the second on the site plan and floor plans.
+    citation: {code: LAMC, section: "12.08 C.2", title: "R1 One-Family Zone - Side Yards (increase per story)", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily]
+    triggered_by: [setbacks, height]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.setback.special_lots
+    topic: setbacks
+    text: Identify key lots, reversed corner lots, through lots and lots with a side street on the site plan and dimension the corresponding yard adjustments from each property line.
+    citation: {code: LAMC, section: "12.22 C", title: "Yards - Exceptions and special lot conditions", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily]
+    triggered_by: [setbacks]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.setback.accessory_bldg
+    topic: setbacks
+    text: Dimension detached accessory buildings (garage, storage, pool house) to the rear and side lot lines and to the main building, and show the portion of the required rear yard they occupy.
+    citation: {code: LAMC, section: "12.21 C.5", title: "Accessory buildings in required yards", url: *lamc_url}
+    project_types: [single_family, duplex]
+    triggered_by: [setbacks]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.setback.fence_height
+    topic: setbacks
+    text: Show the height of every fence, wall, gate and hedge within the front yard and the side yards, measured from natural grade, on the site plan and the elevations.
+    citation: {code: LAMC, section: "12.22 C.20(f)", title: "Fences, walls and hedges in required yards", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [setbacks]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- height
+  - correction_id: zon.height.datum
+    topic: height
+    text: Show the height datum and the maximum building height on all elevations, measured per LAMC 12.03 (grade) and the BMO/BHO method; dimension the highest ridge/parapet.
+    citation: {code: LAMC, section: "12.03", title: "Definitions: Grade; Height of Building", url: *lamc_url}
+    project_types: [single_family, duplex]
+    triggered_by: [height]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.height.envelope_encroachment
+    topic: height
+    text: Show the encroachment plane on the building sections, starting at the required side yard line at the height set for the zone and sloping inward at 45 degrees; dimension any portion of the building above it.
+    citation: {code: LAMC, section: "12.21.1 A.1", title: "Height of Buildings or Structures - Height District No. 1 (single-family encroachment plane)", url: *lamc_url}
+    project_types: [single_family]
+    triggered_by: [height]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.height.flat_vs_sloped
+    topic: height
+    text: Identify the roof type on each elevation (flat, or sloped with the pitch dimensioned) because the single-family height limit depends on it; dimension the height to the top of the parapet or ridge.
+    citation: {code: LAMC, section: "12.21.1 A.1", title: "Height of Buildings or Structures - Height District No. 1 (RA, RE, RS, R1 zones)", url: *lamc_url}
+    project_types: [single_family, duplex]
+    triggered_by: [height]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.height.hillside_datum
+    topic: height
+    text: In the Hillside Area, show the height as the vertical distance from the grade within 5 ft of the exterior walls to the top of the roof at every point, with spot elevations from a topographic survey at each building corner.
+    citation: {code: LAMC, section: "12.21 C.10(d)", title: "Hillside Area Development Standards - Height Limits", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [hillside]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.height.rooftop_structures
+    topic: height
+    text: Dimension rooftop structures (parapets, stair and elevator enclosures, mechanical screens, solar racks) on the elevations and show they stay within the height-limit exceptions for roof structures.
+    citation: {code: LAMC, section: "12.21.1 B.3", title: "Height of Buildings or Structures - Exceptions for roof structures", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [height]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.height.transitional
+    topic: height
+    text: Where the lot abuts or faces a lower-intensity residential zone, show the transitional height step-backs on the sections and dimension them from the shared lot line.
+    citation: {code: LAMC, section: "12.21.1 A.10", title: "Height of Buildings or Structures - Transitional Height", url: *lamc_url}
+    project_types: [duplex, small_multifamily]
+    triggered_by: [height, multi_family]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- floor_area
+  - correction_id: zon.rfa.table
+    topic: floor_area
+    text: Provide a Residential Floor Area calculation table per floor including covered porches, patios, breezeways and garage area over 400 sq ft, per LAMC 12.03 definition.
+    citation: {code: LAMC, section: "12.03", title: "Definitions: Residential Floor Area", url: *lamc_url}
+    project_types: [single_family]
+    triggered_by: [rfa]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.rfa.exterior_walls
+    topic: floor_area
+    text: Dimension the residential floor area to the outside surface of the exterior walls on every floor plan, and key each area in the RFA table to the plan it comes from.
+    citation: {code: LAMC, section: "12.03", title: "Definitions: Residential Floor Area (measured to exterior walls)", url: *lamc_url}
+    project_types: [single_family]
+    triggered_by: [rfa]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.rfa.garage_exemption
+    topic: floor_area
+    text: Show the garage floor area on the plans and identify in the RFA table the garage exemption claimed (up to 400 sq ft for a garage, or the reduced exemption for a detached garage in the rear yard, as applicable).
+    citation: {code: LAMC, section: "12.03", title: "Definitions: Residential Floor Area (garage exemption)", url: *lamc_url}
+    project_types: [single_family]
+    triggered_by: [rfa]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.rfa.high_ceilings
+    topic: floor_area
+    text: Show interior ceiling heights on the building sections; floor area under a ceiling more than 14 ft above the floor counts twice toward residential floor area and must appear that way in the RFA table.
+    citation: {code: LAMC, section: "12.03", title: "Definitions: Residential Floor Area (double-height spaces)", url: *lamc_url}
+    project_types: [single_family]
+    triggered_by: [rfa]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.far.multi_family
+    topic: floor_area
+    text: Provide a floor area ratio calculation for the height district (buildable area times the FAR) and show the buildable area used, with every floor's area keyed to the plans.
+    citation: {code: LAMC, section: "12.21.1 A.1", title: "Height of Buildings or Structures - Floor Area Ratio by Height District", url: *lamc_url}
+    project_types: [duplex, small_multifamily]
+    triggered_by: [rfa, multi_family]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- lot_coverage
+  - correction_id: zon.lot_coverage.calc
+    topic: lot_coverage
+    text: Provide a lot coverage calculation showing the footprint of every building and covered structure as a percentage of the lot area, keyed to the site plan.
+    citation: {code: LAMC, section: "12.08 C.5", title: "R1 Variation Zones - Lot Coverage", url: *lamc_url}
+    project_types: [single_family, adu]
+    triggered_by: [lot_coverage]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.lot_coverage.hillside
+    topic: lot_coverage
+    text: In the Hillside Area, provide the lot coverage calculation including all accessory structures and covered areas and show it against the hillside lot coverage limit for the zone.
+    citation: {code: LAMC, section: "12.21 C.10(c)", title: "Hillside Area Development Standards - Lot Coverage", url: *lamc_url}
+    project_types: [single_family, adu]
+    triggered_by: [hillside, lot_coverage]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- parking
+  - correction_id: zon.parking.count
+    topic: parking
+    text: Show the required and the provided parking count on the site plan with the calculation (two spaces per single-family dwelling unless a state or local reduction applies), and identify each space.
+    citation: {code: LAMC, section: "12.21 A.4(a)", title: "Off-Street Automobile Parking Requirements - Dwelling Units", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [parking]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.parking.stall_dimensions
+    topic: parking
+    text: Dimension every parking stall and the back-up aisle on the site plan or garage plan per LAMC 12.21 A.5, and identify standard and compact stalls.
+    citation: {code: LAMC, section: "12.21 A.5", title: "Off-Street Automobile Parking Requirements - Parking space dimensions and design", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [parking]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.parking.driveway
+    topic: parking
+    text: Dimension the driveway width and slope from the property line to the garage, and dimension the garage door setback from the property line and from the sidewalk.
+    citation: {code: LAMC, section: "12.21 A.5", title: "Off-Street Automobile Parking Requirements - Driveways and access", url: *lamc_url}
+    project_types: [single_family, duplex, adu]
+    triggered_by: [parking]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.parking.covered
+    topic: parking
+    text: Identify covered and uncovered parking spaces; where the zone requires covered parking, show the garage or carport structure on the plans and elevations.
+    citation: {code: LAMC, section: "12.21 A.4(a)", title: "Off-Street Automobile Parking Requirements - Covered parking for dwellings", url: *lamc_url}
+    project_types: [single_family, duplex]
+    triggered_by: [parking]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.parking.tandem
+    topic: parking
+    text: Identify tandem parking spaces and show that each tandem pair is assigned to the same dwelling unit, with the stall and aisle dimensions on the garage plan.
+    citation: {code: LAMC, section: "12.21 A.5", title: "Off-Street Automobile Parking Requirements - Tandem parking", url: *lamc_url}
+    project_types: [duplex, small_multifamily]
+    triggered_by: [parking, multi_family]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.parking.ab2097
+    topic: parking
+    text: Where parking is reduced because the site is within one-half mile of a major transit stop, document the transit stop and the walking distance on the site plan and note the state law relied on.
+    citation: {code: Gov. Code, section: "65863.2", title: "Minimum automobile parking requirements near transit (AB 2097)", url: *gov_ab2097_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [transit, parking]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- open_space
+  - correction_id: zon.open_space.calc
+    topic: open_space
+    text: Provide the usable open space calculation per LAMC 12.21 G for a building with six or more dwelling units (area per unit by bedroom count), with common and private open space identified on the plans.
+    citation: {code: LAMC, section: "12.21 G.2", title: "Open Space Requirements for Six or More Residential Units", url: *lamc_url}
+    project_types: [small_multifamily]
+    triggered_by: [open_space, multi_family]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.open_space.dimensions
+    topic: open_space
+    text: Dimension each private open space area (minimum dimension and area) and each common open space area on the plans, and show the landscaping and tree planting the open space standards call for.
+    citation: {code: LAMC, section: "12.21 G.2", title: "Open Space Requirements - Dimensions, landscaping and trees", url: *lamc_url}
+    project_types: [small_multifamily]
+    triggered_by: [open_space]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.open_space.rooftop
+    topic: open_space
+    text: Where roof decks are counted as common open space, dimension the deck area and show the access, guardrail and setback from the roof edge on the roof plan and elevations.
+    citation: {code: LAMC, section: "12.21 G.2", title: "Open Space Requirements - Roof decks as common open space", url: *lamc_url}
+    project_types: [small_multifamily]
+    triggered_by: [open_space]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- density
+  - correction_id: zon.density.single_family_units
+    topic: density
+    text: Show that only one single-family dwelling (plus any permitted ADU or JADU) is proposed on the lot; identify every dwelling unit, kitchen and separate exterior entrance on the floor plans.
+    citation: {code: LAMC, section: "12.08 A", title: "R1 One-Family Zone - Use", url: *lamc_url}
+    project_types: [single_family, adu]
+    triggered_by: [density]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.density.lot_area_per_unit
+    topic: density
+    text: State the lot area and the number of dwelling units on the cover sheet and show the lot area per dwelling unit against the minimum for the zone.
+    citation: {code: LAMC, section: "12.09.1 C.4", title: "RD Zone - Lot Area per Dwelling Unit", url: *lamc_url}
+    project_types: [duplex, small_multifamily]
+    triggered_by: [density, multi_family]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.density.lot_area_source
+    topic: density
+    text: Provide the recorded lot area (tract or parcel map, or a survey by a licensed surveyor); where the plans and the Assessor records disagree, provide the survey.
+    citation: {code: LAMC, section: "12.03", title: "Definitions: Lot; Lot Area", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [always]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.density.guest_house
+    topic: density
+    text: Identify any guest house, recreation room, wet bar or second kitchen on the floor plans so the reviewer can determine that it is not an additional dwelling unit.
+    citation: {code: LAMC, section: "12.03", title: "Definitions: Dwelling Unit; Guest House", url: *lamc_url}
+    project_types: [single_family]
+    triggered_by: [density]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- hillside
+  - correction_id: zon.hillside.slope_analysis
+    topic: hillside
+    text: Provide a Baseline Hillside Ordinance slope analysis map prepared from a topographic survey, showing the slope bands over the lot and the residential floor area calculation by band.
+    citation: {code: LAMC, section: "12.21 C.10(b)", title: "Hillside Area Development Standards - Maximum Residential Floor Area", url: *lamc_url}
+    project_types: [single_family, adu]
+    triggered_by: [hillside]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.hillside.grading
+    topic: hillside
+    text: Show the grading quantities (cut, fill, import and export) and the maximum cut and fill depths on the grading plan; grading beyond the by-right Hillside Area limits needs a Zoning Administrator determination.
+    citation: {code: LAMC, section: "12.21 C.10(f)", title: "Hillside Area Development Standards - Grading", url: *lamc_url}
+    project_types: [single_family, adu]
+    triggered_by: [hillside]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.hillside.street_access
+    topic: hillside
+    text: Show the paved width of the street that provides access to the lot and identify a substandard hillside limited street; provide the fire hydrant distance and the street-width clearance where the width is below the Hillside Area standard.
+    citation: {code: LAMC, section: "12.21 C.10(i)", title: "Hillside Area Development Standards - Street access", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [hillside]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.hillside.retaining_walls
+    topic: hillside
+    text: Dimension the height of every retaining wall and the number of retaining walls within the required yards, and show the terrace spacing between walls on the sections.
+    citation: {code: LAMC, section: "12.21 C.8", title: "Retaining walls in the Hillside Area", url: *lamc_url}
+    project_types: [single_family, adu]
+    triggered_by: [hillside]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.hillside.hcr
+    topic: hillside
+    text: The site is within the Hillside Construction Regulation (HCR) Supplemental Use District; show the HCR grading, hauling and floor area limits on the plans and provide the haul route information.
+    citation: {code: LAMC, section: "13.20", title: "HCR Hillside Construction Regulation Supplemental Use District", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [hcr]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.hillside.vhfhsz
+    topic: hillside
+    text: The site is within a Very High Fire Hazard Severity Zone; identify the zone on the cover sheet and obtain the Fire Department clearance for access, hydrant distance and brush clearance before plan check sign-off.
+    citation: {code: Gov. Code, section: "51179", title: "Very high fire hazard severity zones designated by local agencies", url: *gov_vhfhsz_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [vhfhsz]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- hpoz
+  - correction_id: zon.hpoz.coa
+    topic: hpoz
+    text: "Project is within an HPOZ: obtain Office of Historic Resources clearance (Certificate of Appropriateness or Conforming Work) before plan check sign-off."
+    citation: {code: LAMC, section: "12.20.3", title: "Historic Preservation Overlay Zone", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [hpoz]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.hpoz.contributing
+    topic: hpoz
+    text: Identify whether the existing structure is a Contributing or Non-Contributing element in the HPOZ Historic Resources Survey; the review path (Conforming Work or Certificate of Appropriateness) depends on it.
+    citation: {code: LAMC, section: "12.20.3", title: "Historic Preservation Overlay Zone - Contributing and Non-Contributing elements", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [hpoz, historic_resource]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.hpoz.preservation_plan
+    topic: hpoz
+    text: Show existing and proposed elevations with materials noted so the HPOZ Board can review the work against the Preservation Plan; call out every change to a street-facing facade.
+    citation: {code: LAMC, section: "12.20.3", title: "Historic Preservation Overlay Zone - Preservation Plan review", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [hpoz, historic_resource]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- coastal
+  - correction_id: zon.coastal.cdp
+    topic: coastal
+    text: "Project is within the Coastal Zone: obtain a Coastal Development Permit (or an exemption determination) from City Planning before plan check sign-off and show the case number on the cover sheet."
+    citation: {code: LAMC, section: "12.20.2", title: "Coastal Development Permits", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [coastal]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.coastal.mello_act
+    topic: coastal
+    text: In the Coastal Zone, demonstrate Mello Act review for the demolition or conversion of any residential unit and show the affordable-unit replacement determination on the cover sheet.
+    citation: {code: Gov. Code, section: "65590", title: "Mello Act - residential units in the coastal zone", url: *gov_mello_url}
+    project_types: [single_family, duplex, small_multifamily]
+    triggered_by: [coastal]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.coastal.dual_permit
+    topic: coastal
+    text: Within the dual-permit area of the Coastal Zone, show the Coastal Commission permit or appeal status on the cover sheet together with the City Coastal Development Permit case number.
+    citation: {code: LAMC, section: "12.20.2", title: "Coastal Development Permits - Dual permit jurisdiction", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [coastal]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- specific_plan
+  - correction_id: zon.specific_plan.project_permit
+    topic: specific_plan
+    text: "Site is within a Specific Plan: obtain the Specific Plan project permit determination from City Planning and show the case number and every condition on the plans."
+    citation: {code: LAMC, section: "11.5.7", title: "Specific Plan Procedures - Project Permit", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [specific_plan]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.specific_plan.standards
+    topic: specific_plan
+    text: Show the Specific Plan development standards (height, setbacks, floor area, lot coverage, landscaping, parking) in a table next to the base zone standards and apply the more restrictive of the two.
+    citation: {code: LAMC, section: "11.5.7", title: "Specific Plan Procedures - Development standards", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [specific_plan]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.specific_plan.cpio_ico
+    topic: specific_plan
+    text: Identify any Community Plan Implementation Overlay, Interim Control Ordinance or design overlay on the cover sheet and show the overlay standards or the Director's determination that applies.
+    citation: {code: LAMC, section: "13.14", title: "Community Plan Implementation Overlay District", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [specific_plan]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- adu
+  - correction_id: zon.adu.setbacks
+    topic: adu
+    text: Dimension the ADU's 4 ft side and rear yard setbacks to the property lines on the site plan and show the ADU height on the elevations.
+    citation: {code: Gov. Code, section: "66314", title: "Accessory dwelling units - local ordinance standards (setbacks, height)", url: *gov_adu_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [adu]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.adu.by_right_800
+    topic: adu
+    text: Note on the cover sheet whether the ADU relies on the 800 sq ft by-right allowance; if so, show the ADU floor area at or below 800 sq ft with 4 ft side and rear setbacks and the by-right height.
+    citation: {code: Gov. Code, section: "66321", title: "Accessory dwelling units - standards may not preclude an 800 sq ft unit", url: *gov_adu_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [adu]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.adu.size
+    topic: adu
+    text: Provide the ADU floor area on the plans and show it against the size limit for its type (attached ADU as a share of the primary dwelling, detached ADU up to the statutory maximum).
+    citation: {code: Gov. Code, section: "66314", title: "Accessory dwelling units - size limits", url: *gov_adu_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [adu]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.adu.jadu
+    topic: adu
+    text: For a junior ADU, show the unit within the walls of the existing or proposed single-family dwelling at no more than 500 sq ft, with the efficiency kitchen and the owner-occupancy deed restriction noted.
+    citation: {code: Gov. Code, section: "66333", title: "Junior accessory dwelling units", url: *gov_adu_url}
+    project_types: [single_family, adu]
+    triggered_by: [adu]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.adu.parking_replacement
+    topic: adu
+    text: Where a garage or carport is converted to an ADU, note that replacement parking is not required under state ADU law, or show the replacement spaces where they are proposed anyway.
+    citation: {code: Gov. Code, section: "66314", title: "Accessory dwelling units - parking standards and replacement parking", url: *gov_adu_url}
+    project_types: [single_family, duplex, adu]
+    triggered_by: [adu, parking]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.adu.lamc
+    topic: adu
+    text: Show the ADU under LAMC 12.22 A.33 on the cover sheet (attached, detached or conversion; the zone; the number of ADUs and JADUs) and show that it is accessory to a legally permitted dwelling.
+    citation: {code: LAMC, section: "12.22 A.33", title: "Accessory Dwelling Units", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [adu]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- sb9
+  - correction_id: zon.sb9.ministerial_docs
+    topic: sb9
+    text: For an SB 9 two-unit development or urban lot split, provide the ministerial-review documentation - the owner-occupancy affidavit for a lot split, confirmation that the same owner has not split an adjacent parcel, and the site exclusion checklist (historic district, wetlands, hazard areas).
+    citation: {code: Gov. Code, section: "65852.21 / 66411.7", title: "Two-unit housing developments and urban lot splits (SB 9, 2021; amended by SB 450, 2024)", url: *gov_sb9_url}
+    project_types: [single_family, duplex]
+    triggered_by: [density]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.sb9.setbacks
+    topic: sb9
+    text: Dimension the 4 ft side and rear setbacks for each SB 9 unit and show that two units of at least 800 sq ft can be built within them.
+    citation: {code: Gov. Code, section: "65852.21", title: "Two-unit housing developments - objective standards and setbacks", url: *gov_sb9_url}
+    project_types: [single_family, duplex]
+    triggered_by: [density, setbacks]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.sb9.lot_split_min
+    topic: sb9
+    text: For an urban lot split, show that each resulting parcel is at least 1,200 sq ft and no smaller than 40 percent of the original lot, with both parcels dimensioned on the tentative map.
+    citation: {code: Gov. Code, section: "66411.7", title: "Urban lot splits - parcel size and proportion", url: *gov_lot_split_url}
+    project_types: [single_family, duplex]
+    triggered_by: [density]
+    frequency: common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.sb9.demolition
+    topic: sb9
+    text: Where an SB 9 project alters an existing dwelling, show that no more than 25 percent of the exterior structural walls are demolished and provide the tenancy history for the last three years.
+    citation: {code: Gov. Code, section: "65852.21", title: "Two-unit housing developments - demolition and tenancy limits", url: *gov_sb9_url}
+    project_types: [single_family, duplex]
+    triggered_by: [density]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+
+  # ----------------------------------------------------------------------------- general
+  - correction_id: zon.general.zoning_info
+    topic: general
+    text: Provide the zoning information on the cover sheet - zone and height district, overlays (specific plan, HPOZ, Hillside Area, Coastal Zone, HCR, fire hazard zone), lot area, lot dimensions and legal description - and attach the ZIMAS parcel report.
+    citation: {code: LAMC, section: "12.26", title: "Enforcement of zoning regulations by the Department of Building and Safety", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [always]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.general.site_plan
+    topic: general
+    text: Provide a fully dimensioned site plan at a legible scale showing property lines, easements, existing and proposed structures, distances between buildings, driveways, the street and the centerline.
+    citation: {code: LAMC, section: "12.26", title: "Enforcement of zoning regulations - plans required for a zoning review", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [always]
+    frequency: very_common
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.general.legal_lot
+    topic: general
+    text: Show the lot's legal status (recorded tract or parcel map reference, or a recorded certificate under the Subdivision Map Act); an unrecorded lot tie or split needs an Advisory Agency or Zoning Administrator action first.
+    citation: {code: LAMC, section: "17.50", title: "Subdivision regulations - Parcel maps", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [always]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.general.q_t_d_conditions
+    topic: general
+    text: The lot carries a [Q] Qualified condition, [T] Tentative classification or D Development Limitation; provide the ordinance number and show every condition of the ordinance on the plans.
+    citation: {code: LAMC, section: "12.32 G", title: "Q Qualified and T Tentative classifications; D Development Limitations", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [always]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.general.dedications
+    topic: general
+    text: Show every recorded easement and any required street or highway dedication on the site plan; the required yards are measured from the property line after dedication.
+    citation: {code: LAMC, section: "12.37", title: "Highway and Collector Street Dedication and Improvement", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [always]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.general.passageways
+    topic: general
+    text: Show the required passageway from the street to the entrance of each dwelling unit on the site plan and dimension its clear width.
+    citation: {code: LAMC, section: "12.21 C.2", title: "Passageways to dwelling units", url: *lamc_url}
+    project_types: [duplex, small_multifamily]
+    triggered_by: [multi_family]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification
+  - correction_id: zon.general.protected_trees
+    topic: general
+    text: Identify every protected tree (oak, bay, sycamore, walnut) and protected shrub on the lot and in the parkway; removal or encroachment needs a Board of Public Works permit shown on the plans.
+    citation: {code: LAMC, section: "46.01", title: "Preservation of Protected Trees and Shrubs", url: *lamc_url}
+    project_types: [single_family, duplex, small_multifamily, adu]
+    triggered_by: [always]
+    frequency: occasional
+    source: curated
+    review_status: needs_verification

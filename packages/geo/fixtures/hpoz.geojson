@@ -1,0 +1,46 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "hpoz",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Historic_Preservation_Overlay_Zone/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "NAME": "Windsor Square",
+    "ORDINANCE": "175985",
+    "STATUS": "Adopted"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.3118811,
+       34.0610955
+      ],
+      [
+       -118.3119118,
+       34.069339
+      ],
+      [
+       -118.3251196,
+       34.0693042
+      ],
+      [
+       -118.3250875,
+       34.0610606
+      ],
+      [
+       -118.3118811,
+       34.0610955
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

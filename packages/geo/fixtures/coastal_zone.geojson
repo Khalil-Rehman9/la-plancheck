@@ -1,0 +1,45 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "coastal_zone",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Coastal_Zone/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "NAME": "Coastal Zone",
+    "PERMIT_JURISDICTION": "Dual"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.4620132,
+       33.9685514
+      ],
+      [
+       -118.4621952,
+       34.0015252
+      ],
+      [
+       -118.4819907,
+       34.0014478
+      ],
+      [
+       -118.4818009,
+       33.968474
+      ],
+      [
+       -118.4620132,
+       33.9685514
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

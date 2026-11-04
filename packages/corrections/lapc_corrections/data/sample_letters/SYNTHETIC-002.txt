@@ -1,0 +1,36 @@
+SYNTHETIC EXAMPLE - NOT A REAL LADBS CORRECTION LETTER
+This letter was invented for the la-plancheck test suite. The address, APN, permit number and
+names below are fictitious. Only LAMC / Government Code section numbers are real references.
+
+Department of Building and Safety - Zoning Plan Check Corrections (synthetic)
+Project address: 0001 Imaginary Sample Avenue, Los Angeles, CA 90000
+APN: 0000-000-001
+Permit application: 24010-10000-00002
+Applicant: Pat Placeholder
+Architect: Studio Nobody
+Project: New detached accessory dwelling unit (ADU) behind an existing single-family dwelling,
+R1-1 zone, within the Example Square HPOZ
+
+Please address the following zoning items and resubmit the corrected sheets.
+
+1. Show the ADU under LAMC 12.22 A.33 on the cover sheet (detached ADU, zone, number of ADUs)
+   and show that it is accessory to a legally permitted dwelling.
+
+2. Dimension the ADU's 4 ft side and rear yard setbacks to the property lines on the site plan
+   and show the ADU height on the elevations per Gov. Code 66314.
+
+3. Note on the cover sheet whether the ADU relies on the 800 sq ft by-right allowance of
+   Gov. Code 66321; if so, show the ADU floor area at or below 800 sq ft.
+
+4. The project is within an HPOZ. Obtain Office of Historic Resources clearance (Certificate of
+   Appropriateness or Conforming Work) under LAMC 12.20.3 before plan check sign-off.
+
+5. Dimension the driveway width from the property line to the garage and the garage door
+   setback from the property line per LAMC 12.21 A.5.
+
+6. Provide a fully dimensioned site plan at a legible scale showing property lines, easements,
+   existing and proposed structures and the distance between the dwelling and the ADU
+   (LAMC 12.26).
+
+End of corrections.
+Plan checker: B. Fictional

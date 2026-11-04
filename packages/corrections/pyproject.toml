@@ -1,0 +1,26 @@
+[project]
+name = "lapc-corrections"
+version = "0.1.0"
+description = "Curated, cited table of common LADBS / City Planning zoning corrections, the commonly-cited selector and a training scaffold for public correction letters"
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.8",
+  "pyyaml>=6.0",
+  "pypdf>=4",
+  "lapc-rules",
+]
+
+[project.optional-dependencies]
+# scikit-learn is optional: `lapc_corrections.training.fit.SklearnModel` is used only when
+# `import sklearn` succeeds; the pure-python FrequencyModel is the default path.
+ml = ["scikit-learn>=1.4"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["lapc_corrections"]
+
+[tool.uv.sources]
+lapc-rules = { workspace = true }

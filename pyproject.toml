@@ -1,0 +1,58 @@
+[project]
+name = "la-plancheck"
+version = "0.1.0"
+description = "AI plan pre-check for Los Angeles construction permits (monorepo root)"
+requires-python = ">=3.12"
+dependencies = [
+  "lapc-api",
+  "lapc-rules",
+  "lapc-geo",
+  "lapc-extract",
+  "lapc-corrections",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "httpx>=0.27",
+  "ruff>=0.6",
+]
+
+[tool.uv.workspace]
+members = ["apps/api", "packages/rules", "packages/geo", "packages/extract", "packages/corrections"]
+
+[tool.uv.sources]
+lapc-api = { workspace = true }
+lapc-rules = { workspace = true }
+lapc-geo = { workspace = true }
+lapc-extract = { workspace = true }
+lapc-corrections = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = [
+  "apps/api/tests",
+  "packages/rules/tests",
+  "packages/geo/tests",
+  "packages/extract/tests",
+  "packages/corrections/tests",
+]
+asyncio_mode = "auto"
+markers = [
+  "live: hits real network services (GeoHub, Census, Anthropic); skipped unless LAPC_LIVE=1",
+  "postgis: requires a PostGIS database at DATABASE_URL; skipped when unreachable",
+  "redis: requires Redis at REDIS_URL (Celery-mode job tests); skipped when unreachable",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["apps/web", ".venv", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["lapc_api", "lapc_rules", "lapc_geo", "lapc_extract", "lapc_corrections"]

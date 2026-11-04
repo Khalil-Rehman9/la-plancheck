@@ -1,0 +1,117 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "council_district",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Council_Districts_Adopted_2021/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "DISTRICT": 5,
+    "NAME": "Council District 5"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.3035971,
+       34.0528729
+      ],
+      [
+       -118.3036869,
+       34.0776036
+      ],
+      [
+       -118.3334073,
+       34.0775252
+      ],
+      [
+       -118.3333087,
+       34.0527946
+      ],
+      [
+       -118.3035971,
+       34.0528729
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "properties": {
+    "OBJECTID": 2,
+    "DISTRICT": 4,
+    "NAME": "Council District 4"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.2785917,
+       34.1039698
+      ],
+      [
+       -118.2786741,
+       34.1287005
+      ],
+      [
+       -118.3084127,
+       34.1286283
+      ],
+      [
+       -118.3083215,
+       34.1038976
+      ],
+      [
+       -118.2785917,
+       34.1039698
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "properties": {
+    "OBJECTID": 3,
+    "DISTRICT": 11,
+    "NAME": "Council District 11"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.468012,
+       33.9685519
+      ],
+      [
+       -118.4681964,
+       34.0015257
+      ],
+      [
+       -118.4879919,
+       34.0014473
+      ],
+      [
+       -118.4877997,
+       33.9684735
+      ],
+      [
+       -118.468012,
+       33.9685519
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

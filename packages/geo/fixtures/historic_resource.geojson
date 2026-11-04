@@ -1,0 +1,47 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "historic_resource",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Historic_Cultural_Monuments/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "NAME": "Ennis House",
+    "HCM_NUMBER": 149,
+    "ADDRESS": "2607 N GLENDOWER AVE",
+    "DECLARED": "1976-03-03"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.2932114,
+       34.1161247
+      ],
+      [
+       -118.2934164,
+       34.116589
+      ],
+      [
+       -118.2937886,
+       34.1164753
+      ],
+      [
+       -118.2935836,
+       34.116011
+      ],
+      [
+       -118.2932114,
+       34.1161247
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

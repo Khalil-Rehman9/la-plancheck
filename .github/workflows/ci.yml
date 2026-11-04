@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Python (ruff + pytest)
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: lapc
+          POSTGRES_PASSWORD: lapc
+          POSTGRES_DB: lapc
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lapc -d lapc"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      # Redis for the Celery-mode plan-check job tests (`@pytest.mark.redis`). Those tests skip
+      # with a clear reason when Redis is absent, so a missing service never fails the run; with
+      # the service present they execute against redis://localhost:6379/1 (tests use database /1).
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://lapc:lapc@localhost:5432/lapc
+      REDIS_URL: redis://localhost:6379/0
+      LAPC_DATA_MODE: fixtures
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      # `uv sync` installs from uv.lock. The lockfile must already list the Phase 2 workspace
+      # members (packages/extract, packages/corrections) and their dependencies: the integrator
+      # runs `uv lock` / `uv sync` once after the packages land and commits uv.lock before this
+      # workflow can pass. Builders never run uv sync in a shared venv.
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Runs every package's tests (root pyproject `testpaths`): rules, geo, extract, corrections,
+      # api. `postgis`-marked tests use the service above (app-DB Postgres suite included);
+      # `live`-marked tests stay skipped (no LAPC_LIVE, no ANTHROPIC_API_KEY in CI).
+      - run: uv run pytest -q
+
+  web:
+    name: Web (typecheck + lint + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version comes from apps/web/package.json "packageManager"
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+      # The browser end-to-end check (apps/web/e2e/plancheck.e2e.mjs, `make e2e`) is NOT run in
+      # CI: it needs the API and the web dev server running together plus Playwright's Chromium.
+      # Developers run it locally; see apps/web/README.md and docs/VERIFICATION.md.

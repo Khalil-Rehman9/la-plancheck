@@ -1,0 +1,45 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "vhfhsz",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Very_High_Fire_Hazard_Severity_Zones/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "HAZ_CLASS": "Very High",
+    "SRA_LRA": "LRA"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.2827319,
+       34.1113951
+      ],
+      [
+       -118.2827923,
+       34.1292561
+      ],
+      [
+       -118.3042704,
+       34.129204
+      ],
+      [
+       -118.3042054,
+       34.1113429
+      ],
+      [
+       -118.2827319,
+       34.1113951
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

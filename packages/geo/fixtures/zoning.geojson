@@ -1,0 +1,123 @@
+{
+ "type": "FeatureCollection",
+ "lapc_dataset_key": "zoning",
+ "lapc_recorded_at": null,
+ "lapc_source_url": "https://services5.arcgis.com/7nsPwEMP38bSkCjy/arcgis/rest/services/Zoning/FeatureServer/0",
+ "lapc_note": "HAND-BUILT STAND-IN. Approximate geometry at the real coordinates with real-layer field names; not recorded from the live service. Replace with `make record-fixtures`.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "properties": {
+    "OBJECTID": 1,
+    "ZONE_CMPLT": "R1-1",
+    "ZONE_CLASS": "R1",
+    "ZONE_SMRY": "R1",
+    "HEIGHT_DIST": "1"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.3170095,
+       34.0639674
+      ],
+      [
+       -118.3170189,
+       34.0664404
+      ],
+      [
+       -118.3199905,
+       34.0664326
+      ],
+      [
+       -118.3199811,
+       34.0639595
+      ],
+      [
+       -118.3170095,
+       34.0639674
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "properties": {
+    "OBJECTID": 2,
+    "ZONE_CMPLT": "R1-1",
+    "ZONE_CLASS": "R1",
+    "ZONE_SMRY": "R1",
+    "HEIGHT_DIST": "1"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.292009,
+       34.1150671
+      ],
+      [
+       -118.2920176,
+       34.1175401
+      ],
+      [
+       -118.2949911,
+       34.1175329
+      ],
+      [
+       -118.2949823,
+       34.1150598
+      ],
+      [
+       -118.292009,
+       34.1150671
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "properties": {
+    "OBJECTID": 3,
+    "ZONE_CMPLT": "RD1.5-1-O",
+    "ZONE_CLASS": "RD1.5",
+    "ZONE_SMRY": "RD1.5",
+    "HEIGHT_DIST": "1"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.4765086,
+       33.9837694
+      ],
+      [
+       -118.4765227,
+       33.9862424
+      ],
+      [
+       -118.4794915,
+       33.9862306
+      ],
+      [
+       -118.4794773,
+       33.9837576
+      ],
+      [
+       -118.4765086,
+       33.9837694
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
