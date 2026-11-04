@@ -11,8 +11,8 @@ portal.
 
 | phase | name | status |
 |---|---|---|
-| 1 | Site feasibility ("what can I build here?") | **this repository, in progress** |
-| 2 | PDF plan pre-check, LA residential zoning, sheet markups | next |
+| 1 | Site feasibility ("what can I build here?") | **built**; GIS URLs and fixture values still to be verified from a connected machine |
+| 2 | PDF plan pre-check, LA residential zoning, sheet markups | **built - synthetic benchmark offline; real-set benchmark pending** |
 | 3 | Building code checks (CBC / Title 24) | gated on an ICC licence |
 | 4 | Correction-response writer, submittal package builder, permit tracking | planned |
 | 5 | IFC/BIM, 3D massing, generative design | planned |
@@ -52,35 +52,70 @@ published LAMC text (`review_status: verified`) before anyone relies on them.
 
 ## Phase 2 - PDF plan pre-check for LA residential zoning
 
-**Scope.** Upload a drawing set (PDF; DWG/DXF via ezdxf) for a single-family, duplex, small
-multifamily or ADU project in the City of Los Angeles. Extract the project facts (lot, building
-footprint, height, setbacks, floor area, parking, open space, stories), run the deterministic checks
-from `lapc_rules` against them, and return findings tied to LAMC sections **and to sheet references**,
-with Bluebeam-style markups on the sheets.
+**Status: built - synthetic benchmark offline; real-set benchmark pending.** Every package below
+is in the repository with its tests green offline; the deterministic extraction benchmark on the
+synthetic corpus is recorded in `docs/EXTRACTION.md` section 7. What could not be verified in the
+build environment is listed, with the developer command for each item, in `docs/VERIFICATION.md`.
 
-**Deliverables.**
+**Scope.** Upload a drawing set (PDF, or DXF via ezdxf; DWG must be converted to DXF first) for a
+single-family, duplex, small multifamily or ADU project in the City of Los Angeles. Extract the
+project facts (lot, building footprint, height, setbacks, floor area, parking, open space, stories,
+units, ADU), run the deterministic checks from `lapc_rules` against them, and return findings tied
+to LAMC sections **and to sheet references**, with Bluebeam-style markups on the sheets.
 
-* Extraction pipeline: PyMuPDF for text and vector layers, Claude vision for sheet understanding
-  (which sheet is the site plan, where is the height datum, what does the area table say), OpenCV
-  for dimension strings and north arrows; every extracted fact carries a confidence and a sheet/page
-  reference; low confidence becomes `needs_info`, never a guess.
-* `proposal` on `POST /feasibility` populated; `run_check` for every applicable rule; a findings
-  list (`pass` / `fail` / `needs_info` / `not_applicable`) with measured vs limit.
-* Celery workers on Redis for extraction jobs; drawings in S3; Clerk accounts; Stripe billing
-  (per report, then subscription); Sentry and Langfuse.
-* Web: PDF.js sheet viewer with markups, findings panel linked to sheets, downloadable pre-check
-  report (PDF) that says "pre-check, not approval" on every page.
-* Address report (a shareable, printable version of the Phase 1 feasibility output).
-* Correction prediction: a model trained on public LADBS correction letters that predicts which
-  corrections a set is likely to receive, shown as "commonly cited for projects like this" and never
-  as a finding unless a deterministic check confirms it.
+**Deliverables (as built).**
+
+* Extraction pipeline (`packages/extract`, `lapc_extract`): PyMuPDF for text spans and vector
+  paths, ezdxf for DXF, an architectural dimension-string parser, deterministic title-block sheet
+  classification and one text-layer extractor per fact. Claude vision (Anthropic Messages API with
+  image blocks and structured JSON output) is **optional**: used only when `ANTHROPIC_API_KEY` is
+  set, it proposes facts with confidences, falls back per sheet to the deterministic heuristics on
+  any API failure, and never decides anything; the deterministic backend is the default. No OpenCV
+  is used; north arrow / scale bar detection and scale inference are out of scope. Every extracted
+  fact carries a confidence and a sheet/page reference (bbox); below its threshold a fact is
+  `needs_info`, never a guess. Synthetic set generator and benchmark harness
+  (`make synth`, `make benchmark`).
+* `lapc_rules.findings`: `Proposal` / `ProposalFact` / `Finding` / `run_checks`; `proposal` on
+  `POST /feasibility` populated (schema 1.1); a finding per applicable rule
+  (`pass` / `fail` / `needs_info` / `not_applicable`) with measured vs limit, `rule_id`, LAMC /
+  Gov. Code citation, `fact_keys` and `sheet_refs`. ADU `not_applicable` when no ADU is drawn;
+  height `needs_info` when the datum is unknown; covered-parking check.
+* `lapc_api`: `POST /plancheck/jobs` and the job, report, PDF, sheet-raster and file routes;
+  inline runner (thread pool, dev-lite) and Celery runner on Redis (`make worker`, compose
+  `worker`); application database in Postgres (`app` schema) or SQLite with one SQL dialect
+  rewriter and migrations; local-disk or S3 storage; Clerk JWT auth (`none` / `clerk`); Stripe
+  credits (`off` / `stripe`, locally signed webhook in tests); Sentry / Langfuse hooks that are
+  no-ops when unconfigured; reportlab PDFs (feasibility and plan check) with "Pre-check, not
+  approval" in the footer of every page; `python -m lapc_api.plancheck` CLI.
+* Web (`apps/web`): `/plancheck` upload, `/plancheck/{id}` job page with the PDF.js sheet viewer
+  and SVG markups, findings panel linked to sheets, facts panel, "Commonly cited" panel, report
+  PDF / JSON downloads; `/report/print` printable feasibility view and `GET
+  /feasibility/report.pdf` (the shareable address report). Browser end-to-end script with
+  screenshots (`make e2e`).
+* Correction prediction (`packages/corrections`, `lapc_corrections`): a curated, cited table of
+  65 commonly issued zoning corrections (all `needs_verification`) selected deterministically by
+  project type, overlays and failed / needs_info categories, plus a training scaffold (ingest ->
+  normalise -> label -> fit -> evaluate) for anonymised letters with a pure-python frequency model
+  (scikit-learn optional). Shown as "Commonly cited for projects like this", never as a finding.
 
 **Exit criteria.** On a benchmark set of real submitted drawing sets with their actual LADBS
 corrections, the zoning findings reach an agreed precision/recall; no finding is emitted without a
-rule id, citation and sheet reference.
+rule id, citation and sheet reference. The synthetic half is met (deterministic backend, seed 7:
+unperturbed fact recall 1.000, findings status accuracy 1.000, illegible facts -> `needs_info`
+1.000; see `docs/EXTRACTION.md`); the real half is open.
 
-**Open.** Benchmark data: sourcing anonymised drawing sets and their correction letters from design
-partners; where extraction confidence thresholds should sit for each fact type.
+**Open.**
+
+* **Real benchmark data**: anonymised drawing sets with their LADBS correction letters from design
+  partners or consenting applicants (ePlanLA downloads by hand, never automated), added per
+  `benchmarks/README.md`; the real-set section of the benchmark report is empty until then.
+* **Threshold tuning**: the per-fact confidence thresholds were set from the contract and checked
+  on synthetic sets only; tune them on real sets without letting any illegible fact become a
+  value.
+* **Clerk / Stripe live verification**, plus S3, Sentry, Langfuse, the Claude vision and summary
+  paths and the Docker images: see `docs/VERIFICATION.md` for the commands.
+* **Citations**: the 65 correction rows and the rule pack numbers are `needs_verification` until
+  compared with the published LAMC text.
 
 ## Phase 3 - Building code (gated on an ICC licence)
 

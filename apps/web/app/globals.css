@@ -176,6 +176,17 @@
   @apply border-b px-2 py-1 align-top;
 }
 
+/* Print view tables: fixed layout and wrapping cells so no column collapses into a sliver. */
+.print-report table {
+  table-layout: fixed;
+  width: 100%;
+}
+.print-report th,
+.print-report td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* The print view (/report/print) hides the site chrome on screen too. */
 body.print-view [data-site-header],
 body.print-view [data-site-footer] {

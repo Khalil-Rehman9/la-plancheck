@@ -202,9 +202,9 @@ export function PrintReportView({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[40%]">Standard</TableHead>
+              <TableHead className="w-[32%]">Standard</TableHead>
               <TableHead>Value</TableHead>
-              <TableHead>Citation</TableHead>
+              <TableHead className="w-[22%]">Citation</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -223,11 +223,11 @@ export function PrintReportView({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Status</TableHead>
+                <TableHead className="w-[12%]">Status</TableHead>
                 <TableHead>Rule</TableHead>
-                <TableHead>Measured</TableHead>
-                <TableHead>Limit</TableHead>
-                <TableHead>Citation</TableHead>
+                <TableHead className="w-[13%]">Measured</TableHead>
+                <TableHead className="w-[13%]">Limit</TableHead>
+                <TableHead className="w-[18%]">Citation</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -255,10 +255,10 @@ export function PrintReportView({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Flag</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="w-[22%]">Flag</TableHead>
+              <TableHead className="w-[14%]">Status</TableHead>
               <TableHead>What it changes</TableHead>
-              <TableHead>Citation</TableHead>
+              <TableHead className="w-[18%]">Citation</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -280,7 +280,7 @@ export function PrintReportView({
         </Table>
       </section>
 
-      <section className="print-avoid-break">
+      <section>
         <h2 className="text-base font-semibold">SB 9 and ADU</h2>
         <Table>
           <TableBody>

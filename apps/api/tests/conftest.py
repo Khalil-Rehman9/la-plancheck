@@ -107,3 +107,13 @@ def venice_report(ctx: ReportContext) -> FeasibilityReport:
 @pytest.fixture
 def fixtures_dir() -> Path:
     return FIXTURES_DIR
+
+
+@pytest.fixture(scope="session")
+def synth_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Two synthetic sets per project type (``_01`` unperturbed, ``_02`` perturbed; PDF + DXF twins)."""
+    from lapc_extract.synth import generate
+
+    out = tmp_path_factory.mktemp("synth")
+    generate(out, seed=7, count_per_type=2, dxf=True)
+    return out

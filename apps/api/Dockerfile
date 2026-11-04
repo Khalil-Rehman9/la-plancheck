@@ -3,10 +3,14 @@
 # Build context is the REPO ROOT (see docker-compose.yml: `context: .`,
 # `dockerfile: apps/api/Dockerfile`) because the API is one member of the uv
 # workspace defined in the root pyproject.toml and depends on the sibling
-# workspace packages `lapc-rules` (packages/rules) and `lapc-geo` (packages/geo).
+# workspace packages `lapc-rules` (packages/rules), `lapc-geo` (packages/geo),
+# `lapc-extract` (packages/extract) and `lapc-corrections` (packages/corrections).
 #
 #   docker build -f apps/api/Dockerfile -t lapc-api .
 #   docker run --rm -p 8000:8000 -e LAPC_DATA_MODE=fixtures lapc-api
+#   # the Celery worker (Phase 2, LAPC_JOBS_MODE=celery) runs from the same image:
+#   docker run --rm -e LAPC_JOBS_MODE=celery -e REDIS_URL=redis://redis:6379/0 lapc-api \
+#       celery -A lapc_api.jobs.celery_app worker --loglevel=info
 #
 # Runtime paths that the rest of the stack relies on (WORKDIR is /app):
 #   /app/packages/geo/fixtures   -> LAPC_FIXTURES_DIR (docker-compose sets it explicitly)
@@ -41,6 +45,8 @@ COPY pyproject.toml uv.lock* ./
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
 COPY packages/rules/pyproject.toml packages/rules/pyproject.toml
 COPY packages/geo/pyproject.toml packages/geo/pyproject.toml
+COPY packages/extract/pyproject.toml packages/extract/pyproject.toml
+COPY packages/corrections/pyproject.toml packages/corrections/pyproject.toml
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     if [ -f uv.lock ]; then \
@@ -54,6 +60,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # The workspace packages themselves (rule packs, fixtures and code) and the API.
 COPY packages/rules packages/rules
 COPY packages/geo packages/geo
+COPY packages/extract packages/extract
+COPY packages/corrections packages/corrections
 COPY apps/api apps/api
 
 RUN --mount=type=cache,target=/root/.cache/uv \

@@ -224,7 +224,7 @@ class AppDb:
             self.execute("DROP SCHEMA IF EXISTS {{SCHEMA}} CASCADE")
             return
         rows = self.fetchall(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE ?",
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE ? ESCAPE '\\'",
             (f"{self.schema}\\_%",),
         )
         for row in rows:

@@ -1,7 +1,8 @@
 # Contributing
 
-Thanks for helping build la-plancheck. This page covers the conventions, how to add a rule or a
-dataset, how to run the tests, and the one rule about product copy that has no exceptions.
+Thanks for helping build la-plancheck. This page covers the conventions, how to add a rule, a
+dataset, an extracted fact type or a correction, how to run the tests, and the one rule about
+product copy that has no exceptions.
 
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first; it explains why decisions are made by
 versioned YAML rules and Python, never by the model.
@@ -15,10 +16,15 @@ make dev-lite        # fixtures, no Docker; or `make dev` for PostGIS + Redis
 ```
 
 Python is one uv workspace: root `pyproject.toml`, one `.venv`, one `uv.lock`. Do not run
-`uv sync` / `uv add` / `pip install` inside a sub-package. To add a Python dependency, put it in that
-package's `pyproject.toml` (`apps/api`, `packages/rules` or `packages/geo`) and run `uv sync` at the
-root so `uv.lock` is updated; commit both. Web dependencies live in `apps/web/package.json`
-(`pnpm add` from `apps/web`).
+`uv sync` / `uv add` / `pip install` inside a sub-package. **Dependency rule:** declare every
+import in the owning package's `pyproject.toml` `dependencies` with a conservative floor version
+(`apps/api`, `packages/rules`, `packages/geo`, `packages/extract` or `packages/corrections`); the
+integrator (or you, when you are the only person working in the checkout) runs `uv sync` **once**
+at the root so `uv.lock` is updated, and both are committed. Several people building in parallel
+never run `uv sync` in a shared venv - anything that is imported but not declared disappears at
+the next sync. Web dependencies live in `apps/web/package.json`; **only the web builder runs
+`pnpm add` / `pnpm install`**, from `apps/web` (the install is not safe to run from two places at
+once, and `pnpm-lock.yaml` must change in one place).
 
 ## Branches and commits
 

@@ -63,3 +63,93 @@ def test_get_settings_is_cached() -> None:
     get_settings.cache_clear()
     assert get_settings() is get_settings()
     get_settings.cache_clear()
+
+
+# --------------------------------------------------------------------------- Phase 2 settings
+
+
+def test_phase2_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    for var in (
+        "LAPC_JOBS_MODE",
+        "LAPC_APP_DB",
+        "LAPC_STORAGE",
+        "LAPC_VISION_BACKEND",
+        "LAPC_AUTH_MODE",
+        "LAPC_BILLING_MODE",
+        "REDIS_URL",
+        "LAPC_APP_SQLITE_PATH",
+        "LAPC_STORAGE_DIR",
+        "ANTHROPIC_API_KEY",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.jobs_mode == "inline" and settings.app_db == "auto"
+    assert settings.storage == "local" and settings.vision_backend == "auto"
+    assert settings.auth_mode == "none" and settings.billing_mode == "off"
+    assert settings.redis_url == "redis://localhost:6379/0"
+    assert settings.app_sqlite_path == find_repo_root() / "data" / "app.sqlite3"
+    assert settings.storage_dir == find_repo_root() / "data" / "uploads"
+    assert settings.s3_prefix == "plancheck/" and settings.s3_region == "us-west-2"
+    assert settings.upload_max_mb == 60 and settings.upload_max_bytes == 60 * 1024 * 1024
+    assert settings.vision_model == "claude-sonnet-5-5" and settings.raster_dpi == 72
+    assert settings.credits_per_checkout == 1
+    assert settings.vision_backend_resolved == "deterministic"
+    assert settings.app_db_resolved is None  # auto, not probed yet
+    assert settings.auth_enabled is False and settings.billing_enabled is False
+    assert settings.corrections_model is None
+
+
+def test_phase2_env_vars_lowercased_and_blank_is_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LAPC_JOBS_MODE", "CELERY")
+    monkeypatch.setenv("LAPC_APP_DB", "Postgres")
+    monkeypatch.setenv("LAPC_STORAGE", "S3")
+    monkeypatch.setenv("LAPC_VISION_BACKEND", "Claude")
+    monkeypatch.setenv("LAPC_AUTH_MODE", "Clerk")
+    monkeypatch.setenv("LAPC_BILLING_MODE", "STRIPE")
+    monkeypatch.setenv("LAPC_S3_BUCKET", "   ")
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "")
+    monkeypatch.setenv("CLERK_JWKS_URL", " https://x.clerk.accounts.dev/.well-known/jwks.json ")
+    monkeypatch.setenv("LAPC_PUBLIC_API_URL", "https://api.example.test/")
+    monkeypatch.setenv("LAPC_CORRECTIONS_MODEL", "")
+    monkeypatch.setenv("LAPC_APP_SQLITE_PATH", "data/x.sqlite3")
+    monkeypatch.setenv("LAPC_UPLOAD_MAX_MB", "5")
+    settings = Settings(_env_file=None)
+    assert settings.jobs_mode == "celery" and settings.app_db == "postgres"
+    assert settings.storage == "s3" and settings.vision_backend == "claude"
+    assert settings.auth_mode == "clerk" and settings.billing_mode == "stripe"
+    assert settings.s3_bucket is None and settings.stripe_secret_key is None
+    assert settings.clerk_jwks_url == "https://x.clerk.accounts.dev/.well-known/jwks.json"
+    assert settings.public_api_url == "https://api.example.test"
+    assert settings.corrections_model is None
+    assert settings.app_sqlite_path == find_repo_root() / "data" / "x.sqlite3"
+    assert settings.upload_max_bytes == 5 * 1024 * 1024
+    assert settings.auth_enabled and settings.billing_enabled
+    assert settings.app_db_resolved == "postgres"
+    assert settings.vision_backend_resolved == "claude"
+
+
+def test_vision_backend_auto_follows_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LAPC_VISION_BACKEND", "auto")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-x")
+    assert Settings(_env_file=None).vision_backend_resolved == "claude"
+    monkeypatch.setenv("LAPC_VISION_BACKEND", "deterministic")
+    assert Settings(_env_file=None).vision_backend_resolved == "deterministic"
+    monkeypatch.setenv("LAPC_VISION_BACKEND", "claude")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert Settings(_env_file=None).vision_backend_resolved == "claude"
+
+
+def test_app_db_resolved_setter() -> None:
+    settings = Settings(_env_file=None, app_db="auto")
+    assert settings.app_db_resolved is None
+    settings.app_db_resolved = "sqlite"
+    assert settings.app_db_resolved == "sqlite"
+
+
+def test_invalid_modes_are_rejected() -> None:
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, jobs_mode="threads")
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, upload_max_mb=0)
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, raster_dpi=10)

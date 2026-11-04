@@ -111,6 +111,7 @@ async function main() {
       (await page.locator("#project-type").getAttribute("data-project-type")) === "single_family",
       "project type single_family selected",
     );
+    await page.waitForTimeout(400); // let the select's close animation finish before the screenshot
     await page.screenshot({ path: join(SCREENSHOTS, "upload.png"), fullPage: true });
 
     await page.locator("button[data-submit]").click();
@@ -182,8 +183,12 @@ async function main() {
       `deep link ?finding=${findingId} written to the URL`,
     );
 
-    const disclaimers = await page.locator("text=Facts were extracted from the uploaded drawings").count();
-    assert(disclaimers === 2, `plan-check disclaimer appears twice (${disclaimers})`);
+    // The two DisclaimerBanner alerts (top and bottom). The summary may quote the disclaimer too,
+    // so count banners, not text nodes.
+    const disclaimers = await page
+      .locator('[role="alert"]', { hasText: "Facts were extracted from the uploaded drawings" })
+      .count();
+    assert(disclaimers === 2, `plan-check disclaimer banner appears twice (${disclaimers})`);
 
     const pdfHref = await page.locator('a[data-download="report.pdf"]').getAttribute("href");
     assert(pdfHref && pdfHref.endsWith("/report.pdf"), `Download report.pdf href ends with /report.pdf (${pdfHref})`);

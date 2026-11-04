@@ -36,7 +36,11 @@ cleanup() { kill "$API_PID" "$WEB_PID" 2>/dev/null || true; }
 trap cleanup INT TERM EXIT
 
 echo
-echo "  API   -> http://localhost:${API_PORT}/docs  (LAPC_DATA_MODE=${LAPC_DATA_MODE:-auto})"
-echo "  Web   -> http://localhost:${WEB_PORT}  (NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL})"
+echo "  API        -> http://localhost:${API_PORT}/docs  (LAPC_DATA_MODE=${LAPC_DATA_MODE:-auto}, LAPC_JOBS_MODE=${LAPC_JOBS_MODE:-inline}, LAPC_APP_DB=${LAPC_APP_DB:-auto})"
+echo "  Web        -> http://localhost:${WEB_PORT}  (NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL})"
+echo "  Plan check -> http://localhost:${WEB_PORT}/plancheck  (upload a PDF/DXF set; 'make synth' writes sample sets to benchmarks/synthetic)"
+if [ "${LAPC_JOBS_MODE:-inline}" = "celery" ]; then
+  echo "  Jobs run on Celery: start 'make worker' in another terminal (Redis at ${REDIS_URL:-redis://localhost:6379/0})."
+fi
 echo
 wait

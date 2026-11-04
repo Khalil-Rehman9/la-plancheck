@@ -1,5 +1,11 @@
 # Infra for local development. `make dev` starts db + redis, then runs the API and web app
-# on the host (hot reload). `docker compose --profile full up` runs everything in containers.
+# on the host (hot reload). `docker compose --profile full up --build` runs everything in
+# containers: db, redis, api (FastAPI), worker (Celery, plan-check jobs) and web (Next.js).
+#
+# NOT VERIFIED IN THE BUILD ENVIRONMENT: no Docker daemon was available where this file was
+# written, so neither the image builds nor the `full` profile have been run. The file was
+# validated with `python -c "import yaml; yaml.safe_load(open('docker-compose.yml'))"` only.
+# Developer command: `docker compose --profile full up --build` (see docs/VERIFICATION.md).
 name: la-plancheck
 
 services:
@@ -39,12 +45,56 @@ services:
     environment:
       DATABASE_URL: postgresql://lapc:lapc@db:5432/lapc
       REDIS_URL: redis://redis:6379/0
+      # Phase 2: jobs are enqueued on Redis and run by the `worker` service.
+      LAPC_JOBS_MODE: celery
+      # Application tables (jobs, reports, accounts, credits, usage) live in Postgres schema `app`.
+      LAPC_APP_DB: postgres
+      # Uploaded drawings, sheet rasters and rendered reports; shared with the worker.
+      LAPC_STORAGE: local
+      LAPC_STORAGE_DIR: /app/data/uploads
       LAPC_DATA_MODE: ${LAPC_DATA_MODE:-auto}
       LAPC_FIXTURES_DIR: /app/packages/geo/fixtures
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LAPC_VISION_BACKEND: ${LAPC_VISION_BACKEND:-auto}
+      LAPC_VISION_MODEL: ${LAPC_VISION_MODEL:-claude-sonnet-5-5}
       LAPC_SUMMARY_MODEL: ${LAPC_SUMMARY_MODEL:-claude-opus-5-5}
+      LAPC_AUTH_MODE: ${LAPC_AUTH_MODE:-none}
+      LAPC_BILLING_MODE: ${LAPC_BILLING_MODE:-off}
+      LAPC_PUBLIC_API_URL: ${LAPC_PUBLIC_API_URL:-}
+    volumes:
+      - lapc-uploads:/app/data/uploads
     ports:
       - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Celery worker for plan-check jobs. Same image and environment as `api`; it must see the same
+  # storage directory (the shared `lapc-uploads` volume) and the same application database.
+  worker:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["celery", "-A", "lapc_api.jobs.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    environment:
+      DATABASE_URL: postgresql://lapc:lapc@db:5432/lapc
+      REDIS_URL: redis://redis:6379/0
+      LAPC_JOBS_MODE: celery
+      LAPC_APP_DB: postgres
+      LAPC_STORAGE: local
+      LAPC_STORAGE_DIR: /app/data/uploads
+      LAPC_DATA_MODE: ${LAPC_DATA_MODE:-auto}
+      LAPC_FIXTURES_DIR: /app/packages/geo/fixtures
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LAPC_VISION_BACKEND: ${LAPC_VISION_BACKEND:-auto}
+      LAPC_VISION_MODEL: ${LAPC_VISION_MODEL:-claude-sonnet-5-5}
+      LAPC_SUMMARY_MODEL: ${LAPC_SUMMARY_MODEL:-claude-opus-5-5}
+      LAPC_PUBLIC_API_URL: ${LAPC_PUBLIC_API_URL:-}
+    volumes:
+      - lapc-uploads:/app/data/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -55,10 +105,14 @@ services:
     profiles: ["full"]
     build:
       context: ./apps/web
-      # NEXT_PUBLIC_* values are inlined into the browser bundle at build time.
+      # NEXT_PUBLIC_* values are inlined into the browser bundle at build time. Keep
+      # NEXT_PUBLIC_AUTH_MODE / NEXT_PUBLIC_BILLING_MODE in step with the API's LAPC_AUTH_MODE /
+      # LAPC_BILLING_MODE above.
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
         NEXT_PUBLIC_MAP_STYLE: ${NEXT_PUBLIC_MAP_STYLE:-https://tiles.openfreemap.org/styles/positron}
+        NEXT_PUBLIC_AUTH_MODE: ${NEXT_PUBLIC_AUTH_MODE:-none}
+        NEXT_PUBLIC_BILLING_MODE: ${NEXT_PUBLIC_BILLING_MODE:-off}
     environment:
       # Server-side target of the /api/* rewrite (same-origin calls from the browser).
       API_INTERNAL_URL: http://api:8000
@@ -69,3 +123,6 @@ services:
 
 volumes:
   lapc-pgdata:
+  # Uploaded drawing sets, sheet rasters, report.json / report.pdf (LAPC_STORAGE_DIR). Customer
+  # data: kept until the job is deleted; `docker compose down -v` removes it.
+  lapc-uploads:

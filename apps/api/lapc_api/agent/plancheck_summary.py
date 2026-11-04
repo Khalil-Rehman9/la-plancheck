@@ -43,7 +43,7 @@ log = logging.getLogger(__name__)
 
 STATUS_WORD: dict[str, str] = {
     "pass": "within the limit",
-    "fail": "exceeds or falls short of the limit",
+    "fail": "outside the limit",
     "needs_info": "could not be decided (fact not read)",
     "not_applicable": "not applicable",
 }
