@@ -19,6 +19,12 @@ def test_health(client: TestClient) -> None:
         "data_mode": "fixtures",
         "rules_version": body["rules_version"],
         "summary_backend": "template",
+        "jobs_mode": "inline",
+        "app_db": "sqlite",
+        "storage": "local",
+        "vision_backend": "deterministic",
+        "auth_mode": "none",
+        "billing_mode": "off",
     }
     assert body["rules_version"]
 

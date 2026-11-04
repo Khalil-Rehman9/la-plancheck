@@ -22,7 +22,8 @@ def _site(sites: list[dict[str, Any]], site_id: str) -> dict[str, Any]:
 
 def _assert_matches_site(body: dict[str, Any], site: dict[str, Any]) -> None:
     expected = site["expected"]
-    assert body["kind"] == "pre_check" and body["schema_version"] == "1.0"
+    assert body["kind"] == "pre_check" and body["schema_version"] == "1.1"
+    assert body["proposal"] is None and body["findings"] == []  # no proposal -> nothing guessed
     assert body["disclaimer"] == DISCLAIMER
     assert body["zoning"]["zone_string"] == expected["zone_string"]
     assert body["zoning"]["zone_class"] == expected["zone_class"]

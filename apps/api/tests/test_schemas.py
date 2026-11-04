@@ -19,7 +19,7 @@ from lapc_api.schemas import (
 def test_disclaimer_constant_matches_contract() -> None:
     assert DISCLAIMER.startswith("Pre-check, not approval.")
     assert "LADBS" in DISCLAIMER and "ZIMAS" in DISCLAIMER
-    assert SCHEMA_VERSION == "1.0" and REPORT_KIND == "pre_check"
+    assert SCHEMA_VERSION == "1.1" and REPORT_KIND == "pre_check"
 
 
 def test_request_needs_address_or_apn() -> None:
@@ -60,9 +60,12 @@ def test_report_round_trips_through_json(getty_report: FeasibilityReport) -> Non
         "summary",
         "data",
         "warnings",
+        "proposal",
+        "findings",
     }
     assert set(payload) == expected_keys
-    assert payload["kind"] == "pre_check" and payload["schema_version"] == "1.0"
+    assert payload["kind"] == "pre_check" and payload["schema_version"] == "1.1"
+    assert payload["proposal"] is None and payload["findings"] == []
     assert payload["disclaimer"] == DISCLAIMER
     assert payload["summary"] is None  # assemble_report leaves the summary to the writer
     assert set(payload["zoning"]) == {
