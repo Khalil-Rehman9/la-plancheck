@@ -1,0 +1,67 @@
+# Infra for local development. `make dev` starts db + redis, then runs the API and web app
+# on the host (hot reload). `docker compose --profile full up` runs everything in containers.
+name: la-plancheck
+
+services:
+  db:
+    build: ./infra/db
+    container_name: lapc-db
+    environment:
+      POSTGRES_USER: lapc
+      POSTGRES_PASSWORD: lapc
+      POSTGRES_DB: lapc
+    ports:
+      - "5432:5432"
+    volumes:
+      - lapc-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lapc -d lapc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: lapc-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://lapc:lapc@db:5432/lapc
+      REDIS_URL: redis://redis:6379/0
+      LAPC_DATA_MODE: ${LAPC_DATA_MODE:-auto}
+      LAPC_FIXTURES_DIR: /app/packages/geo/fixtures
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LAPC_SUMMARY_MODEL: ${LAPC_SUMMARY_MODEL:-claude-opus-5-5}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    profiles: ["full"]
+    build:
+      context: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_MAP_STYLE: ${NEXT_PUBLIC_MAP_STYLE:-https://tiles.openfreemap.org/styles/positron}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  lapc-pgdata:
