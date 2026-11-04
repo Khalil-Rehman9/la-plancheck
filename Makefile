@@ -41,12 +41,12 @@ dev-lite: setup ## Start API + web WITHOUT Docker, using the offline fixture dat
 	LAPC_DATA_MODE=fixtures ./scripts/dev.sh
 
 .PHONY: api
-api: ## Run only the FastAPI server (reload)
-	$(UV) run --project . uvicorn lapc_api.main:app --reload --port 8000
+api: ## Run only the FastAPI server (reload); honours API_PORT like scripts/dev.sh
+	$(UV) run --project . uvicorn lapc_api.main:app --reload --port $${API_PORT:-8000}
 
 .PHONY: web
-web: ## Run only the Next.js dev server
-	cd $(WEB_DIR) && $(PNPM) dev
+web: ## Run only the Next.js dev server; honours WEB_PORT like scripts/dev.sh
+	cd $(WEB_DIR) && $(PNPM) dev --port $${WEB_PORT:-3000}
 
 .PHONY: seed
 seed: ## Download GeoHub/County layers listed in packages/geo/lapc_geo/datasets.yaml and load into PostGIS

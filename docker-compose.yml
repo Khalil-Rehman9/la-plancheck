@@ -55,9 +55,13 @@ services:
     profiles: ["full"]
     build:
       context: ./apps/web
+      # NEXT_PUBLIC_* values are inlined into the browser bundle at build time.
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_MAP_STYLE: ${NEXT_PUBLIC_MAP_STYLE:-https://tiles.openfreemap.org/styles/positron}
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_MAP_STYLE: ${NEXT_PUBLIC_MAP_STYLE:-https://tiles.openfreemap.org/styles/positron}
+      # Server-side target of the /api/* rewrite (same-origin calls from the browser).
+      API_INTERNAL_URL: http://api:8000
     ports:
       - "3000:3000"
     depends_on:
