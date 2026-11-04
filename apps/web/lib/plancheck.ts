@@ -343,6 +343,7 @@ export interface PlanCheckReport {
 export type JobState = "queued" | "running" | "done" | "failed";
 
 export type JobStep =
+  | "queued"
   | "ingest"
   | "classify"
   | "extract"
@@ -351,9 +352,11 @@ export type JobStep =
   | "markups"
   | "summary"
   | "render"
-  | "done";
+  | "done"
+  | "failed";
 
 export const JOB_STEP_LABELS: Record<JobStep, string> = {
+  queued: "Waiting for a worker",
   ingest: "Reading the drawing set",
   classify: "Classifying sheets",
   extract: "Extracting facts",
@@ -363,6 +366,7 @@ export const JOB_STEP_LABELS: Record<JobStep, string> = {
   summary: "Writing the summary",
   render: "Rendering the report",
   done: "Done",
+  failed: "Failed",
 };
 
 export interface JobProgress {

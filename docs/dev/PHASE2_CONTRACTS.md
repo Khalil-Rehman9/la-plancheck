@@ -1050,3 +1050,34 @@ Document the exact run commands in `apps/web/README.md`.
 * **infra**: compose/Makefile/CI/.env.example/docs updated; `docs/EXTRACTION.md` with the real
   benchmark numbers; the unverified table; `yaml.safe_load` passes on compose and CI files;
   `make -n worker synth benchmark migrate e2e` prints sensible commands.
+
+## 11. Integration notes (recorded by the integrator, 2026-11-04)
+
+Where the code as built differs from the wording above, the code and the canonical fixture win;
+these notes record the differences so nobody "fixes" the code back to the stale sentence.
+
+* **Section 3, value oracle `sheet_refs` lengths.** The sentence lists `1, 2, 2, 2, 2, 2, 3, 2, 1`
+  (it counts facts-with-sources). The fixture and the dedup rule in the same paragraph (the lot-area
+  "property line" source counts) give `2, 3, 2, 2, 2, 3, 3, 2, 1`; `run_checks` reproduces the
+  fixture byte-for-byte and `packages/rules/tests/test_findings.py` pins those counts.
+* **Section 6.1, `FeasibilityReport.proposal`.** It is the compact `ProposalSummary`
+  `{project_type, source, facts: {key: {value, unit, confidence, status}}}` exactly as the fixture
+  carries it, not a full `lapc_rules.Proposal`; the full `ProposalFact` rows are
+  `PlanCheckReport.facts`. `apps/web/lib/plancheck.ts` types `Proposal.facts` accordingly.
+* **Section 6.2, `JobProgress.step`.** Also `queued` (before the pipeline starts) and `failed`
+  (after an error); the web `JobStep` type and `JOB_STEP_LABELS` include both.
+* **Section 8, worker command.** `docker-compose.yml`, `make worker` and the `celery_app.py`
+  docstring use `--concurrency=2`.
+* **Section 1, `lapc_extract/models.py` fallback.** Deleted after `uv sync`; `lapc_extract`
+  imports the shared types from `lapc_rules.findings` unconditionally
+  (`packages/extract/tests/test_models_reexport.py`).
+* **Section 5, `training/` layout.** `training/common.py` (records + JSONL IO) and
+  `training/evaluate.py` exist in addition to the listed modules; `TriggerFlags` fields have
+  defaults (`False` / `None` / `[]`).
+* **Section 4, extra facts.** Extraction also emits `roof_slope_pct` and `units_by_habitable_rooms`
+  when the sheets state them; both are `FACT_KEYS` entries, so `run_checks` consumes them directly.
+* **Section 7, "disclaimer appears twice".** Implemented as two `[role=alert]` banners containing
+  the disclaimer; the plan-check summary quotes the disclaimer as its last paragraph, so a plain
+  text count on the page is three.
+* **Synthetic sidecars with `--dxf`.** The DXF twin shares the PDF's `<name>.truth.json`
+  (8 sets -> 8 PDFs, 8 DXFs, 8 sidecars), as section 4 says.

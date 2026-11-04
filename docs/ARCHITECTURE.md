@@ -670,10 +670,12 @@ Nothing in CI touches GeoHub, the Census geocoder, the Anthropic API, Stripe, Cl
   `jobs/{job_id}/` in the configured storage (`LAPC_STORAGE_DIR` on disk by default, or the S3
   bucket) and in the application database (`app.jobs`, `app.reports`), keyed to the `user_id`
   (`anonymous` in auth mode `none`; in `clerk` mode another user's job is `403 job_forbidden`).
-  **Retention default: keep until deleted.** Nothing expires on its own; `StorageBackend.
-  delete_prefix("jobs/{id}/")` plus the job row removal is the deletion path, and `docker compose
-  down -v` destroys the `lapc-uploads` volume. A retention policy per customer (and a self-service
-  delete) is a product decision still to be taken; until then operators own the directory.
+  **Retention default: keep until deleted.** Nothing expires on its own and there is no
+  `DELETE /plancheck/jobs/{id}` route yet; deletion is an operator action (`StorageBackend.
+  delete_prefix("jobs/{id}/")` plus removing the `app.jobs` / `app.reports` rows), and `docker
+  compose down -v` destroys the `lapc-uploads` volume. A retention policy per customer (and a
+  self-service delete) is a product decision still to be taken; until then operators own the
+  directory.
 * **What reaches Anthropic.** With `ANTHROPIC_API_KEY` set: the summary writers send the computed
   report content (facts, findings, envelope, flags) and the vision backend sends, per sheet, the
   page raster (PNG) and that sheet's text layer. Nothing else from the job (no account data) and

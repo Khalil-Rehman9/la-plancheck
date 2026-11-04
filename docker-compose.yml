@@ -113,6 +113,7 @@ services:
         NEXT_PUBLIC_MAP_STYLE: ${NEXT_PUBLIC_MAP_STYLE:-https://tiles.openfreemap.org/styles/positron}
         NEXT_PUBLIC_AUTH_MODE: ${NEXT_PUBLIC_AUTH_MODE:-none}
         NEXT_PUBLIC_BILLING_MODE: ${NEXT_PUBLIC_BILLING_MODE:-off}
+        NEXT_PUBLIC_UPLOAD_MAX_MB: ${NEXT_PUBLIC_UPLOAD_MAX_MB:-60}
     environment:
       # Server-side target of the /api/* rewrite (same-origin calls from the browser).
       API_INTERNAL_URL: http://api:8000

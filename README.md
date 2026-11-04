@@ -38,9 +38,23 @@ OpenFreeMap Positron basemap.
 
 ![Feasibility report for 605 S Irving Blvd](docs/images/report-getty-house.png)
 
-Phase 2 screenshots (`upload.png`, `report.png`, `sheet.png` of the `/plancheck` pages with a
-synthetic set) are written to `apps/web/e2e/screenshots/` by the browser end-to-end check
-(`make e2e`); they are not committed to the docs because they are regenerated on every run.
+Phase 2 pages (`/plancheck`, `/plancheck/[id]` with the sheet viewer and the print view),
+captured against the inline API with the seed-7 synthetic set `single_family_01.pdf` for the
+Getty House address (fixture mode, deterministic backend). The sheet view is the deep link
+`?sheet=1&finding=f-004`; the highlighted red boxes are the side-yard dimension strings the
+failing finding was decided from.
+
+![Plan pre-check upload page](docs/images/phase2-plancheck-upload.png)
+
+![Plan pre-check report with the cover sheet and findings](docs/images/phase2-plancheck-report.png)
+
+![Site plan with the markups of the failing side-yard finding](docs/images/phase2-plancheck-sheet.png)
+
+![Print view of the feasibility report](docs/images/phase2-report-print.png)
+
+The browser end-to-end check (`make e2e`) also writes `upload.png`, `report.png` and `sheet.png`
+to `apps/web/e2e/screenshots/` on every run; the copies in git are from the real-API run and are
+overwritten locally each time (only commit them when they changed on purpose).
 
 ## Prerequisites
 
