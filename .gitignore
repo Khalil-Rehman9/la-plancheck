@@ -35,3 +35,6 @@ benchmarks/reports/
 .DS_Store
 .idea/
 .vscode/
+
+# Local Redis snapshot
+dump.rdb
