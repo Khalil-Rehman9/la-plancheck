@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import lapc_rules.findings as rules
-
 import lapc_extract.models as models
+import lapc_rules.findings as rules
 
 
 def test_live_import_uses_lapc_rules_types() -> None:
