@@ -36,7 +36,7 @@ Python tooling: one **uv workspace** at the repo root (`pyproject.toml`), one `.
 need in your report and in your package's `pyproject.toml`; the integrator will sync.
 
 Already installed in `.venv`: fastapi, uvicorn, pydantic, pydantic-settings, httpx, shapely, pyproj,
-psycopg[binary], sqlalchemy, geoalchemy2, pyyaml, tenacity, claude-agent-sdk, anthropic, pytest,
+psycopg[binary], pyyaml, tenacity, claude-agent-sdk, anthropic, pytest,
 pytest-asyncio, ruff.
 
 ## Environment variables (read by `lapc_api.settings.Settings`, also honoured by `lapc_geo`)
@@ -83,6 +83,7 @@ SiteFacts(lot_area_sqft: float | None, lot_width_ft: float | None = None, lot_de
           hillside_area: bool = False,         # LAMC 12.03 "Hillside Area" -> Baseline Hillside Ordinance applies
           hcr: bool = False,                   # Hillside Construction Regulation district
           vhfhsz: bool = False, alquist_priolo: bool = False, liquefaction: bool = False,
+          flood_zone: bool = False,            # FEMA SFHA / floodway -> SB 9 conditional (65913.4(a)(6)(G)-(H))
           hpoz: bool = False, historic_resource: bool = False, specific_plan: str | None = None,
           coastal_zone: bool = False, cpio: str | None = None, ico: str | None = None,
           near_major_transit: bool | None = None,   # within 1/2 mile; None = unknown
@@ -105,6 +106,11 @@ Keys the API/web rely on (emit when applicable; omit when the zone has no such r
 `max_height_ft`, `max_stories`, `front_setback_ft`, `side_setback_ft`, `rear_setback_ft`,
 `max_rfa_sqft` (residential floor area), `max_far`, `max_lot_coverage_pct`, `open_space_sqft`,
 `parking_spaces`, `adu_max_sqft`, `adu_height_ft`, `adu_setback_ft`, `jadu_max_sqft`.
+
+Informational keys (`value` is `null`, the text is in `value_text`; consumers bucket them as
+"Informational"): `hcr_regulations` (when `hcr=true`), `ab2097_parking` (when
+`near_major_transit=true`). Rules of category `sb9` never appear in the envelope: the SB 9 rule's
+summary is exposed through `sb9.summary` in the report instead (section 3).
 
 `Citation(code="LAMC", section="12.21.1 A.1", title="Height of Buildings or Structures", url="https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640")` — the `url` may point at the LAMC chapter root on American Legal when the exact anchor is unknown.
 
@@ -203,6 +209,7 @@ Response `FeasibilityReport` (all keys always present; nulls allowed):
   "location": { "matched_address": "...", "lon": -118.3, "lat": 34.06, "geocoder": "census|nominatim|fixture|apn" },
   "parcel": { "apn": "...", "ain": "...", "situs_address": "...", "use_type": "...", "use_description": "...",
               "lot_area_sqft": 7500.0, "lot_area_source": "assessor|geometry", "lot_width_ft": null, "lot_depth_ft": null,
+              "dimensions_source": "min_rotated_rectangle" | null,   // width/depth are approximations from the parcel outline
               "geometry": { GeoJSON }, "centroid": [lon, lat] },
   "zoning": { "zone_string": "R1-1", "zone_class": "R1", "zone_family": "R1", "height_district": "1", "qualifiers": [],
               "overlays": [], "split_zoning": false,
@@ -213,7 +220,8 @@ Response `FeasibilityReport` (all keys always present; nulls allowed):
                "impact": "what it changes for the project", "source_dataset": "hillside_area", "attributes": {}, "citation": {...} | null } ],
   "envelope": { "zone_class": "R1", "rules_pack": "la_city_residential_zoning", "rules_version": "2025.1",
                 "effective_date": "2025-01-01", "items": [ EnvelopeItem... ] },
-  "sb9": { "eligibility": "likely|conditional|unlikely|not_applicable", "reasons": ["..."], "citation": {...} },
+  "sb9": { "eligibility": "likely|conditional|unlikely|not_applicable", "reasons": ["..."], "citation": {...},
+           "summary": "what SB 9 allows (rule pack text)" | null },
   "adu": { "allowed": true, "items": [ EnvelopeItem... ], "notes": ["..."], "citation": {...} },
   "summary": { "text": "markdown", "generated_by": "claude_agent_sdk|template", "model": "claude-opus-5-5"|null,
                "citations": ["LAMC 12.08 C", "..."], "tool_calls": ["lookup_parcel", "get_zoning_rules"] },
@@ -244,7 +252,8 @@ Other endpoints: `GET /health` → `{status, data_mode, rules_version, summary_b
   * `get_zoning_rules(zone_string: str, hillside: bool)` → envelope items with citations.
   * `explain_rule(rule_id: str)` → the rule's explanation + citation.
 * System prompt rules: write for an architect/owner; every numeric statement cites an LAMC section in parentheses;
-  never say "approved"/"compliant"; end with the one-line disclaimer; 180–320 words; markdown with 3 short sections
+  never say "approved"/"compliant"; end with the one-line disclaimer; 180–320 words (an instruction to the
+  Claude writer; the template fallback lists every applicable row and is not length-bound); markdown with 3 short sections
   (What you can build, Constraints and overlays, Next steps).
 * Tests mock `claude_agent_sdk.query` (monkeypatch an async generator yielding `AssistantMessage` then `ResultMessage`).
 

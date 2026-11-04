@@ -1,0 +1,137 @@
+# Contributing
+
+Thanks for helping build la-plancheck. This page covers the conventions, how to add a rule or a
+dataset, how to run the tests, and the one rule about product copy that has no exceptions.
+
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first; it explains why decisions are made by
+versioned YAML rules and Python, never by the model.
+
+## Setup
+
+```bash
+git clone https://github.com/Khalil-Rehman9/la-plancheck.git && cd la-plancheck
+cp .env.example .env
+make dev-lite        # fixtures, no Docker; or `make dev` for PostGIS + Redis
+```
+
+Python is one uv workspace: root `pyproject.toml`, one `.venv`, one `uv.lock`. Do not run
+`uv sync` / `uv add` / `pip install` inside a sub-package. To add a Python dependency, put it in that
+package's `pyproject.toml` (`apps/api`, `packages/rules` or `packages/geo`) and run `uv sync` at the
+root so `uv.lock` is updated; commit both. Web dependencies live in `apps/web/package.json`
+(`pnpm add` from `apps/web`).
+
+## Branches and commits
+
+* Work on a branch off `main`: `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `rules/<pack>-<topic>`,
+  `data/<dataset>`. Keep one change per branch.
+* Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
+  `feat(rules): add RS lot-coverage rule (LAMC 12.07.1 C)`, `fix(geo): drop zoning slivers under 2%`,
+  `docs: describe fixture mode`. Scopes: `rules`, `geo`, `api`, `web`, `infra`, `docs`, `ci`.
+* A rule change always names the section it implements in the subject or body, and the body says
+  whether the number was checked against the published code text.
+* Open a pull request against `main`. CI must be green (`ruff check`, `ruff format --check`, `pytest`,
+  `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`). Rebase rather than merge `main` into a
+  branch; squash-merge when the PR lands.
+* Never commit `.env`, API keys or downloaded data (`data/raw/`, `data/cache/` are gitignored).
+
+## Code quality
+
+* Python 3.12, type hints everywhere, docstrings on public functions and modules, no dead code, no
+  placeholder TODOs for things that can be finished in the same change.
+* `make lint` (ruff check + ruff format --check + eslint) and `make fmt` (ruff format + autofix).
+  Ruff settings are in the root `pyproject.toml` (line length 100, rules E/F/I/B/UP/W).
+* TypeScript strict; shadcn/ui components are checked into `apps/web/components/ui` and edited
+  there, not regenerated over.
+* Anything that could not be verified live (a service URL, a code number, a field name) is marked
+  as such in a code comment and in the pull request. Never fake a live result or mark something
+  verified that was not.
+* Do not copy code, rule packs, UI or branding from Archistar or any other commercial tool.
+
+## Adding a rule
+
+The full guide is [docs/RULES_AUTHORING.md](docs/RULES_AUTHORING.md). In short:
+
+1. Find the LAMC (or Government Code) section and read it on American Legal Publishing. The rule must
+   cite it: `citation: {code: LAMC, section: "12.21 C.1(g)", title: ..., url: ...}`.
+2. Add the rule to `packages/rules/la_city/residential_zoning.yaml` (or a new pack): `id`, `title`,
+   `applies_to` (`zones` plus optional `hillside_area`, `hcr`, `height_district`,
+   `near_major_transit` conditions), `category`, `check` (one of the registered check names),
+   `params`, `citation`, `explanation` in plain English for an architect or owner (never "approved"
+   or "compliant"), `effective_date`, `review_status`. The schema is `lapc_rules.models.Rule`
+   (`extra="forbid"`, so a misspelled field fails at load time).
+3. If the rule needs a new kind of check, add a `@register_check("<name>")` function in
+   `packages/rules/lapc_rules/checks.py` with a unit test for `pass`, `fail`, `not_applicable` and
+   `needs_info`.
+4. Add a test under `packages/rules/tests/` that pins the number and the citation, and update the
+   envelope tests if a new `EnvelopeItem` key appears. Keys the API and web rely on are listed in
+   `docs/dev/PHASE1_CONTRACTS.md`; do not rename them.
+5. Versioning: never edit a published pack version in place. Bump `version` and `effective_date`,
+   move the previous file to `packages/rules/la_city/archive/`.
+6. `review_status: verified` only when you compared the number with the published code text and
+   recorded the ordinance; otherwise `needs_verification`.
+7. Run `uv run python -m lapc_rules validate packages/rules/la_city` and
+   `uv run pytest packages/rules -q`.
+
+## Adding a dataset
+
+The full guide is [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). In short:
+
+1. Confirm the layer is published under terms that allow our use (open data with attribution, or
+   runtime-only query). Record the licence text or name in the entry. Never add a source that
+   forbids automated access (ZIMAS is the standing example).
+2. Add an entry to `packages/geo/lapc_geo/datasets.yaml`: `key` (becomes table `geo.<key>` and
+   fixture `fixtures/<key>.geojson`), `title`, `publisher`, `portal_url`, `service_url` (ArcGIS REST
+   layer), `search_terms`, `geometry`, `fields`, `role`, `flag_key` (overlays/hazards drive exactly
+   one report flag), `license`, `redistribution`, `refresh`, `notes`. Leave
+   `service_url_verified: false` until `uv run python -m lapc_geo.catalog --verify` passes on a
+   connected machine.
+3. If it drives a new flag, add a `FlagSpec` (label, severity, yes/no/unknown explanations, impact,
+   citation) to `FLAG_SPECS` in `apps/api/lapc_api/services/flags.py` and the key to `FLAG_ORDER`
+   there (a catalogue key without a spec still gets a generic info flag, but with no citation
+   or tailored explanation), and the corresponding `SiteFacts` field in `lapc_rules` if a rule depends on it.
+4. Record a fixture: add features covering the three test sites to `packages/geo/fixtures/<key>.geojson`
+   (hand-built is acceptable if marked unverified in `fixtures/sites.json`; `make record-fixtures`
+   replaces it from the live service) and extend `sites.json` expected values.
+5. Add the entry to the table in `docs/DATA_SOURCES.md`.
+6. Run `uv run pytest packages/geo -q`; with a local database, `make infra && uv run python -m
+   lapc_geo.load --dataset <key>` exercises the loader for real.
+
+## Running tests
+
+```bash
+make test-py                                  # all Python tests, fixture data mode
+make test-web                                 # typecheck + lint + vitest
+make test                                     # both
+uv run pytest packages/rules -q               # one package
+uv run pytest apps/api -q -k feasibility      # one test selection
+LAPC_LIVE=1 ANTHROPIC_API_KEY=... uv run pytest -q -m live   # the live Claude agent run
+```
+
+* Every test must pass offline. Network calls are mocked or replayed from fixtures; the Claude Agent
+  SDK is monkeypatched in agent tests.
+* `@pytest.mark.postgis` tests need `DATABASE_URL` (CI provides a PostGIS service) and skip cleanly
+  when it is unreachable. `@pytest.mark.live` tests are skipped by the root `conftest.py` unless
+  `LAPC_LIVE=1`; the only one today runs the real Claude agent and also needs `ANTHROPIC_API_KEY`.
+  GeoHub / Census are reached by `make record-fixtures`, not by any test.
+* Fixture mode knows three addresses only (see `packages/geo/fixtures/sites.json`); integration tests
+  use those.
+
+## Copy: never claim approval
+
+Every piece of text a user can read, in the UI, the API, the summary prompt, the docs and marketing,
+follows this rule:
+
+* The product performs a **pre-check**. It never "approves", "passes", "clears", "certifies" or finds
+  a project "compliant". Findings are "consistent with" or "appears to exceed" a cited limit, and
+  the report says which rule and which section.
+* Every report carries the disclaimer: *"Pre-check, not approval. Zoning and hazard data come from
+  public GIS layers and may be out of date or generalized. Verify with LADBS and Los Angeles City
+  Planning (ZIMAS) before relying on this report."* Do not shorten it or hide it.
+* Final determinations are made by LADBS and Los Angeles City Planning. Submission to ePlanLA is done
+  by a licensed professional; we never say we submit.
+* Numbers come with their citation. If a number has no rule behind it, it does not appear.
+* The Claude summary prompt forbids "approved" and "compliant"; a change to that prompt needs a test
+  that the words do not appear in the mocked output path.
+
+Pull requests that add or change user-facing copy should quote the new text in the description so
+the reviewer can check it against this rule.
