@@ -102,6 +102,42 @@ The full guide is [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). In short:
 6. Run `uv run pytest packages/geo -q`; with a local database, `make infra && uv run python -m
    lapc_geo.load --dataset <key>` exercises the loader for real.
 
+## Adding a fact type (drawing extraction)
+
+The full guide is [docs/EXTRACTION.md](docs/EXTRACTION.md) section 5. In short: add the
+`FactSpec` to `FACT_SPECS` in `packages/rules/lapc_rules/findings.py` (label and unit are what
+every surface displays); add the key to `CHECK_FACT_KEYS` for each check that reads it (this is
+what fills `sheet_refs`, `fact_keys` and the markups) and extend the check with pass / fail /
+needs_info / not_applicable tests; write the extractor in `packages/extract/lapc_extract/facts.py`
+with the documented confidence formula; add its threshold to `DEFAULT_THRESHOLDS`; teach
+`synth.py` to print the fact and write it into the truth sidecar; check the benchmark tolerance in
+`benchmark.py`; add the label to `apps/web/lib/plancheck.ts` (web builder). Below its threshold a
+fact is `needs_info`, never guessed, and a check that cannot read a fact reports `needs_info`.
+Run `LAPC_DATA_MODE=fixtures uv run pytest -q packages/rules packages/extract`, then
+`make synth && make benchmark` and look at the new row.
+
+## Adding a correction ("Commonly cited for projects like this")
+
+The table is `packages/corrections/lapc_corrections/data/corrections.yaml`; the content rules and
+the verification step are in `packages/corrections/lapc_corrections/data/README.md`. In short:
+
+1. Add a row with a unique `correction_id` (`zon.<topic>.<slug>`), a `topic` from the fourteen
+   topics, `text` phrased as LADBS / City Planning phrase it ("show", "dimension", "provide",
+   "obtain clearance"; never "approved" / "compliant"), an LAMC or Gov. Code `citation`
+   (never a building-code section: CBC/CRC/ICC text is copyrighted and out of scope),
+   `project_types`, `triggered_by` names from `lapc_corrections.TRIGGER_NAMES` (`always` for
+   rows that apply to every project of those types), `frequency`, `source: curated`,
+   `review_status: needs_verification` unless you compared it with the published text and record
+   the ordinance / Information Bulletin in `notes`.
+2. Bump the table `version` / `effective_date`; never edit a published version in place.
+3. `uv run pytest packages/corrections -q` - the loader checks the citation family, the forbidden
+   words, the building-code token ban, unique ids and that every topic has a row.
+4. A correction is **never** a finding. The API renders rows under "Commonly cited for projects
+   like this" and never maps one to a `Finding`; findings come from `lapc_rules.run_checks` only.
+
+Real correction letters for the training scaffold are collected with consent, anonymised and kept
+in the gitignored `data/work/`; ePlanLA is never automated.
+
 ## Running tests
 
 ```bash
@@ -110,17 +146,30 @@ make test-web                                 # typecheck + lint + vitest
 make test                                     # both
 uv run pytest packages/rules -q               # one package
 uv run pytest apps/api -q -k feasibility      # one test selection
-LAPC_LIVE=1 ANTHROPIC_API_KEY=... uv run pytest -q -m live   # the live Claude agent run
+uv run pytest apps/api -q -m redis            # Celery-mode job tests (need Redis at REDIS_URL)
+LAPC_LIVE=1 ANTHROPIC_API_KEY=... uv run pytest -q -m live   # the live Claude runs (summary agent, vision backend)
+make e2e                                      # browser end-to-end of /plancheck (API + web must be running)
 ```
 
 * Every test must pass offline. Network calls are mocked or replayed from fixtures; the Claude Agent
-  SDK is monkeypatched in agent tests.
-* `@pytest.mark.postgis` tests need `DATABASE_URL` (CI provides a PostGIS service) and skip cleanly
-  when it is unreachable. `@pytest.mark.live` tests are skipped by the root `conftest.py` unless
-  `LAPC_LIVE=1`; the only one today runs the real Claude agent and also needs `ANTHROPIC_API_KEY`.
-  GeoHub / Census are reached by `make record-fixtures`, not by any test.
+  SDK is monkeypatched in agent tests; the Claude vision backend gets a fake client; Stripe
+  webhooks are signed locally; the Clerk JWKS is served by `httpx.MockTransport`; S3 uses
+  `botocore.stub.Stubber`.
+* Markers (root `pyproject.toml`): `@pytest.mark.postgis` tests need `DATABASE_URL` (CI provides a
+  PostGIS service; the application-database suite runs there against a scratch schema) and skip
+  cleanly when it is unreachable. `@pytest.mark.redis` tests need Redis at `REDIS_URL` (CI
+  provides `redis:7-alpine`; they use database `/1`) and skip with a clear reason when
+  `redis.Redis.from_url(...).ping()` fails. `@pytest.mark.live` tests are skipped by the root
+  `conftest.py` unless `LAPC_LIVE=1`; they run the real Claude agent / vision model and also need
+  `ANTHROPIC_API_KEY`. GeoHub / Census are reached by `make record-fixtures`, not by any test.
+* API tests are hermetic: `apps/api/tests/conftest.py` pins `LAPC_APP_DB=sqlite`,
+  `LAPC_STORAGE=local`, `LAPC_JOBS_MODE=inline`, `LAPC_AUTH_MODE=none`, `LAPC_BILLING_MODE=off`,
+  `LAPC_VISION_BACKEND=deterministic` in a temp dir and unsets every key. A test that needs another
+  mode builds its own `Settings(...)` and `create_app`.
 * Fixture mode knows three addresses only (see `packages/geo/fixtures/sites.json`); integration tests
-  use those.
+  use those. The synthetic drawing sets are generated at test time into `tmp_path`.
+* The browser end-to-end script (`apps/web/e2e/plancheck.e2e.mjs`) is not part of `pnpm test` or
+  CI; run it locally and keep its screenshots out of pull requests unless they changed on purpose.
 
 ## Copy: never claim approval
 
