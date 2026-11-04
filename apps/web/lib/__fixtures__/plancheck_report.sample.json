@@ -1,0 +1,2809 @@
+{
+ "job_id": "6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60",
+ "schema_version": "2.0",
+ "kind": "pre_check",
+ "disclaimer": "Pre-check, not approval. Facts were extracted from the uploaded drawings by software and may be wrong or incomplete; zoning and hazard data come from public GIS layers and may be out of date. Final determinations are made by LADBS and Los Angeles City Planning. Nothing here is a permit, a clearance or a compliance finding.",
+ "generated_at": "2026-11-04T18:00:00Z",
+ "input": {
+  "filename": "single_family_getty.pdf",
+  "content_type": "application/pdf",
+  "size_bytes": 184233,
+  "address": "605 S Irving Blvd, Los Angeles, CA 90005",
+  "apn": null,
+  "project_type": "single_family"
+ },
+ "source": {
+  "format": "pdf",
+  "page_count": 4,
+  "file_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/file",
+  "sha256": "3b6c0e4d8f1a2c5e7b9d0f2a4c6e8b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e"
+ },
+ "feasibility": {
+  "report_id": "8da187ec-2aef-48e9-b53f-9a8d754e6a16",
+  "generated_at": "2026-11-04T19:43:38.754643Z",
+  "schema_version": "1.1",
+  "kind": "pre_check",
+  "disclaimer": "Pre-check, not approval. Zoning and hazard data come from public GIS layers and may be out of date or generalized. Verify with LADBS and Los Angeles City Planning (ZIMAS) before relying on this report.",
+  "input": {
+   "address": "605 S Irving Blvd, Los Angeles, CA 90005",
+   "apn": null
+  },
+  "location": {
+   "matched_address": "605 S IRVING BLVD, LOS ANGELES, CA, 90005",
+   "lon": -118.3185,
+   "lat": 34.0652,
+   "geocoder": "fixture"
+  },
+  "parcel": {
+   "apn": "5503-016-001",
+   "ain": "5503016001",
+   "situs_address": "605 S IRVING BLVD  LOS ANGELES CA  90005",
+   "use_type": "Residential",
+   "use_description": "Single Family Residence",
+   "lot_area_sqft": 39005.8,
+   "lot_area_source": "assessor",
+   "lot_width_ft": 150.01,
+   "lot_depth_ft": 260.02,
+   "dimensions_source": "min_rotated_rectangle",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.318251,
+       34.0648434
+      ],
+      [
+       -118.3182537,
+       34.0655579
+      ],
+      [
+       -118.318749,
+       34.0655566
+      ],
+      [
+       -118.3187463,
+       34.0648421
+      ],
+      [
+       -118.318251,
+       34.0648434
+      ]
+     ]
+    ]
+   },
+   "centroid": [
+    -118.3185,
+    34.0652
+   ]
+  },
+  "zoning": {
+   "zone_string": "R1-1",
+   "zone_class": "R1",
+   "zone_family": "R1",
+   "height_district": "1",
+   "qualifiers": [],
+   "overlays": [],
+   "split_zoning": false,
+   "zones": [
+    {
+     "zone_string": "R1-1",
+     "area_fraction": 1.0
+    }
+   ],
+   "zone_description": "R1 One-Family Zone (LAMC 12.08)",
+   "is_residential": true
+  },
+  "flags": [
+   {
+    "key": "hillside_area",
+    "label": "Hillside Area (Baseline Hillside Ordinance)",
+    "status": "no",
+    "severity": "info",
+    "explanation": "The parcel is outside the mapped Hillside Area; the regular (Baseline Mansionization) single-family standards apply.",
+    "impact": "Expect a slope analysis stamped by a surveyor or engineer, smaller allowable floor area on steep lots, hillside height measurement, grading and haul-route limits, and possible fire-department access requirements (substandard hillside streets).",
+    "source_dataset": "hillside_area",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "12.21 C.10",
+     "title": "Hillside Area Development Standards (Baseline Hillside Ordinance); 'Hillside Area' defined in LAMC 12.03",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "hcr",
+    "label": "Hillside Construction Regulation (HCR) district",
+    "status": "no",
+    "severity": "info",
+    "explanation": "The zone string has no -HCR suffix; no Hillside Construction Regulation district applies.",
+    "impact": "Caps on grading quantities and import/export, haul-route approval, limits on floor area beyond the BHO, and construction-management conditions; plan for a longer review.",
+    "source_dataset": "hcr",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "13.20",
+     "title": "HCR Hillside Construction Regulation Supplemental Use District",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "vhfhsz",
+    "label": "Very High Fire Hazard Severity Zone",
+    "status": "no",
+    "severity": "info",
+    "explanation": "The parcel is outside the mapped Very High Fire Hazard Severity Zones.",
+    "impact": "Chapter 7A materials and assemblies, a fuel-modification plan reviewed by LAFD for new structures, annual brush clearance, and possible limits on SB 9 projects unless mitigation standards are met.",
+    "source_dataset": "vhfhsz",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "91.7A / 57.4908",
+     "title": "Materials and Construction Methods for Exterior Wildfire Exposure (Chapter 7A); Fire Code brush clearance and fuel modification",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-1"
+    }
+   },
+   {
+    "key": "alquist_priolo",
+    "label": "Alquist-Priolo Earthquake Fault Zone",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Alquist-Priolo Earthquake Fault Zone layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "A fault investigation report (trenching may be required) reviewed by LADBS Grading Division, possible building setbacks from a fault trace, and SB 9 only if the fault-rupture standards are met.",
+    "source_dataset": "alquist_priolo",
+    "attributes": {},
+    "citation": {
+     "code": "Pub. Res. Code",
+     "section": "2621-2630",
+     "title": "Alquist-Priolo Earthquake Fault Zoning Act (enforced through LAMC 91.1803 geotechnical investigations)",
+     "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=2621"
+    }
+   },
+   {
+    "key": "fault_rupture_study_area",
+    "label": "Fault Rupture Study Area (City of Los Angeles)",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Fault Rupture Study Area (City of Los Angeles) layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "Geologic fault investigation and LADBS Grading Division review before plan check can proceed; possible setbacks from any fault found.",
+    "source_dataset": "fault_rupture_study_area",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "91.1803",
+     "title": "Geotechnical Investigations (LADBS fault-rupture study requirements, see Information Bulletin P/BC)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-1"
+    }
+   },
+   {
+    "key": "liquefaction",
+    "label": "Liquefaction Zone (Seismic Hazard Zone)",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Liquefaction Zone (Seismic Hazard Zone) layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "Soils/geotechnical report with liquefaction analysis, possibly deeper foundations or ground improvement, and LADBS Grading Division review.",
+    "source_dataset": "liquefaction",
+    "attributes": {},
+    "citation": {
+     "code": "Pub. Res. Code",
+     "section": "2690-2699.6",
+     "title": "Seismic Hazards Mapping Act (enforced through LAMC 91.1803 geotechnical investigations)",
+     "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=2690"
+    }
+   },
+   {
+    "key": "landslide",
+    "label": "Landslide Zone (Seismic Hazard Zone)",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Landslide Zone (Seismic Hazard Zone) layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "Geotechnical report with slope-stability analysis, possible setbacks from slopes, specialized foundations or retaining structures, and LADBS Grading Division review.",
+    "source_dataset": "landslide",
+    "attributes": {},
+    "citation": {
+     "code": "Pub. Res. Code",
+     "section": "2690-2699.6",
+     "title": "Seismic Hazards Mapping Act (enforced through LAMC 91.1803 geotechnical investigations)",
+     "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=2690"
+    }
+   },
+   {
+    "key": "hpoz",
+    "label": "Historic Preservation Overlay Zone (HPOZ)",
+    "status": "yes",
+    "severity": "caution",
+    "explanation": "The parcel is inside the Windsor Square Historic Preservation Overlay Zone. Exterior work visible from the street is reviewed against the HPOZ Preservation Plan by the Office of Historic Resources or the HPOZ Board; most projects need a Certificate of Appropriateness (or Compatibility for new construction) before LADBS can issue a permit.",
+    "impact": "Add HPOZ review time and design constraints (materials, massing, setbacks matching the block), limited demolition, and SB 9 is not available inside a historic district.",
+    "source_dataset": "hpoz",
+    "attributes": {
+     "NAME": "Windsor Square",
+     "ORDINANCE": "175985",
+     "area_fraction": 1.0,
+     "name": "Windsor Square"
+    },
+    "citation": {
+     "code": "LAMC",
+     "section": "12.20.3",
+     "title": "Historic Preservation Overlay Zone",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "historic_resource",
+    "label": "Designated historic resource (HCM / HistoricPlacesLA)",
+    "status": "no",
+    "severity": "info",
+    "explanation": "No designated Historic-Cultural Monument or listed historic resource is mapped on this parcel.",
+    "impact": "Office of Historic Resources / Cultural Heritage Commission review, objection periods and possible delay of demolition permits, CEQA analysis, and SB 9 is not available for a designated historic resource.",
+    "source_dataset": "historic_resource",
+    "attributes": {},
+    "citation": {
+     "code": "LAAC",
+     "section": "22.171",
+     "title": "Cultural Heritage Ordinance (Historic-Cultural Monuments); CEQA Pub. Res. Code 21084.1",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1"
+    }
+   },
+   {
+    "key": "specific_plan",
+    "label": "Specific Plan",
+    "status": "no",
+    "severity": "info",
+    "explanation": "The parcel is not inside a Specific Plan area.",
+    "impact": "Read the specific plan's standards alongside the zone's; add a Project Permit Compliance (or exemption) case with City Planning, which takes weeks to months.",
+    "source_dataset": "specific_plan",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "11.5.7",
+     "title": "Specific Plan Procedures (Project Permit Compliance)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "coastal_zone",
+    "label": "California Coastal Zone",
+    "status": "no",
+    "severity": "info",
+    "explanation": "The parcel is outside the California Coastal Zone.",
+    "impact": "Coastal Development Permit (City Planning, plus the Coastal Commission in the dual jurisdiction), Mello Act affordable-housing review for residential projects, and SB 9 does not waive the Coastal Act.",
+    "source_dataset": "coastal_zone",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "12.20.2",
+     "title": "Coastal Development Permits (Pub. Res. Code 30600 et seq.)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "cpio",
+    "label": "Community Plan Implementation Overlay (CPIO)",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Community Plan Implementation Overlay (CPIO) layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "CPIO subarea standards govern where they differ from the zone; add a City Planning clearance step.",
+    "source_dataset": "cpio",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "13.14",
+     "title": "Community Plan Implementation Overlay District",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "ico",
+    "label": "Interim Control Ordinance (ICO)",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Interim Control Ordinance (ICO) layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "Read the ordinance text: the project may be prohibited, limited, or require a hardship exemption from the City Council until the ICO expires.",
+    "source_dataset": "ico",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "12.32",
+     "title": "Land Use Legislative Actions (interim control ordinances)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "major_transit_stop",
+    "label": "Within 1/2 mile of a major transit stop (AB 2097)",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Within 1/2 mile of a major transit stop (AB 2097) layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "No required parking (you may still build it); taller detached ADUs; better odds for density-bonus and TOC incentives on multi-family lots.",
+    "source_dataset": "major_transit_stop",
+    "attributes": {},
+    "citation": {
+     "code": "Gov. Code",
+     "section": "65863.2",
+     "title": "Minimum automobile parking requirements near transit (AB 2097)",
+     "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65863.2"
+    }
+   },
+   {
+    "key": "flood_zone",
+    "label": "FEMA Special Flood Hazard Area",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The FEMA Special Flood Hazard Area layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "Elevated floor levels, floodproofing, an elevation certificate and Bureau of Engineering review.",
+    "source_dataset": "flood_zone",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "Ord. 172,081",
+     "title": "Specific Plan for the Management of Flood Hazards (FEMA NFIP compliance)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-1"
+    }
+   },
+   {
+    "key": "methane_zone",
+    "label": "Methane Zone / Methane Buffer Zone",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Methane Zone / Methane Buffer Zone layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "Methane testing report and mitigation system design (Division 71), adding cost under the slab.",
+    "source_dataset": "methane_zone",
+    "attributes": {},
+    "citation": {
+     "code": "LAMC",
+     "section": "91.7104",
+     "title": "Methane Seepage Regulations (Division 71)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-1"
+    }
+   },
+   {
+    "key": "oil_field",
+    "label": "Oil field area",
+    "status": "unknown",
+    "severity": "info",
+    "explanation": "The Oil field area layer is not loaded in the current data store, so this flag could not be evaluated. Check ZIMAS (zimas.lacity.org) for this parcel.",
+    "impact": "CalGEM construction-site well review, possible methane mitigation and well re-abandonment.",
+    "source_dataset": "oil_field",
+    "attributes": {},
+    "citation": {
+     "code": "Pub. Res. Code",
+     "section": "3208.1",
+     "title": "Wells on construction sites (CalGEM review); City Oil Drilling District rules in LAMC 13.01",
+     "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=3208.1"
+    }
+   },
+   {
+    "key": "community_plan_area",
+    "label": "Community Plan Area",
+    "status": "yes",
+    "severity": "info",
+    "explanation": "The parcel is in the Wilshire Community Plan Area. The community plan sets the general plan land-use designation and may carry footnotes or a Community Plan Implementation Overlay that modify what the zone allows.",
+    "impact": "Check the plan's land-use designation and footnotes for height or density limits beyond the zone.",
+    "source_dataset": "community_plan_area",
+    "attributes": {
+     "NAME": "Wilshire",
+     "area_fraction": 1.0,
+     "name": "Wilshire"
+    },
+    "citation": {
+     "code": "LAMC",
+     "section": "11.5.6",
+     "title": "Community Plans (General Plan land use element)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   },
+   {
+    "key": "council_district",
+    "label": "Council District",
+    "status": "yes",
+    "severity": "info",
+    "explanation": "The parcel is in Council District 5. Discretionary cases are heard with the district office's involvement.",
+    "impact": "Informational: contact the council office early for discretionary approvals.",
+    "source_dataset": "council_district",
+    "attributes": {
+     "DISTRICT": 5,
+     "NAME": "Council District 5",
+     "area_fraction": 1.0,
+     "name": "5"
+    },
+    "citation": null
+   },
+   {
+    "key": "city_boundary",
+    "label": "Inside the City of Los Angeles",
+    "status": "yes",
+    "severity": "info",
+    "explanation": "The parcel is inside the City of Los Angeles, so the Los Angeles Municipal Code and this rule pack apply.",
+    "impact": "LADBS and Los Angeles City Planning are the permitting agencies.",
+    "source_dataset": "city_boundary",
+    "attributes": {},
+    "citation": null
+   },
+   {
+    "key": "sb9",
+    "label": "SB 9 two-unit development / urban lot split",
+    "status": "no",
+    "severity": "caution",
+    "explanation": "Parcel is in a Historic Preservation Overlay Zone (historic district), which SB 9 excludes.",
+    "impact": "SB 9 is excluded for this parcel; use base zoning and ADU allowances instead.",
+    "source_dataset": "computed",
+    "attributes": {
+     "eligibility": "unlikely"
+    },
+    "citation": {
+     "code": "Gov. Code",
+     "section": "65852.21 / 66411.7",
+     "title": "Two-unit housing developments and urban lot splits (SB 9, 2021; amended by SB 450, 2024)",
+     "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65852.21"
+    }
+   },
+   {
+    "key": "adu",
+    "label": "Accessory dwelling unit allowed",
+    "status": "yes",
+    "severity": "info",
+    "explanation": "State ADU law and LAMC 12.22 A.33 allow at least one accessory dwelling unit (and a junior ADU on single-family lots) in addition to the base density.",
+    "impact": "ADU and JADU allowances are state minimums; LAMC 12.22 A.33 may be more permissive. An 800 sq ft ADU must be allowed even where it exceeds floor-area or coverage limits. In an HPOZ or on a designated historic resource the ADU is still allowed but its design is reviewed by the Office of Historic Resources.",
+    "source_dataset": "computed",
+    "attributes": {
+     "item_count": 4
+    },
+    "citation": {
+     "code": "LAMC",
+     "section": "12.22 A.33",
+     "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    }
+   }
+  ],
+  "envelope": {
+   "zone_class": "R1",
+   "rules_pack": "la_city_residential_zoning",
+   "rules_version": "2025.1",
+   "effective_date": "2025-01-01",
+   "items": [
+    {
+     "key": "min_lot_area_sqft",
+     "label": "Minimum lot area",
+     "value": 5000,
+     "unit": "sq ft",
+     "value_text": "5,000 sq ft",
+     "rule_id": "r1.lot_area",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 C.4",
+      "title": "R1 One-Family Zone - Lot Area",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "High confidence from memory (5,000 sq ft / 50 ft); confirm paragraph number and text on American Legal.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "min_lot_width_ft",
+     "label": "Minimum lot width",
+     "value": 50,
+     "unit": "ft",
+     "value_text": "50 ft",
+     "rule_id": "r1.lot_area",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 C.4",
+      "title": "R1 One-Family Zone - Lot Area",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "High confidence from memory (5,000 sq ft / 50 ft); confirm paragraph number and text on American Legal.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "max_density_units",
+     "label": "Maximum dwelling units (base zoning)",
+     "value": 1,
+     "unit": "units",
+     "value_text": "1 unit(s) (capped at 1 unit(s)) - one single-family dwelling",
+     "rule_id": "r1.density",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 A",
+      "title": "R1 One-Family Zone - Use",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "ADUs, JADUs and SB 9 units are additional to base density; see the ADU and SB 9 rows.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "lot_area_per_unit_sqft",
+     "label": "Lot area per dwelling unit",
+     "value": 5000,
+     "unit": "sq ft",
+     "value_text": "5,000 sq ft of lot area per unit",
+     "rule_id": "r1.density",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 A",
+      "title": "R1 One-Family Zone - Use",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": null,
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "max_height_ft",
+     "label": "Maximum height",
+     "value": 33,
+     "unit": "ft",
+     "value_text": "33 ft (28 ft where roof slope < 25%)",
+     "rule_id": "bmo.height.single_family",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.21.1 A.1",
+      "title": "Height of Buildings or Structures - Height District No. 1 (RA, RE, RS, R1 zones)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": "hillside_area=false",
+     "notes": "33 / 28 ft values are high confidence for HD 1; the 1XL / 1SS entries (30 ft, 2 stories) and whether 1L / 1VL simply inherit the HD 1 values are from memory and need verification against 12.21.1 A.1 and A.10.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "front_setback_ft",
+     "label": "Front yard",
+     "value": 20,
+     "unit": "ft",
+     "value_text": "20 ft; prevailing setback of the block may govern",
+     "rule_id": "r1.front_yard",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 C.1",
+      "title": "R1 One-Family Zone - Front Yard",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Prevailing setback is computed under LAMC 12.08 C.1 using lots on the same block face; the pack cannot compute it without neighbouring footprints.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "side_setback_ft",
+     "label": "Side yard",
+     "value": 5,
+     "unit": "ft",
+     "value_text": "5 ft (plus 1 ft per story above the 2nd, up to 16 ft)",
+     "rule_id": "r1.side_yard",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 C.2",
+      "title": "R1 One-Family Zone - Side Yards",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "12.08 C.2 carries both the narrow-lot clause (lots under 50 ft wide - 10% of lot width, not less than 3 ft) and the \"in no event more than 16 feet\" cap alongside the per-story increase; both are modelled from memory of the text and need verification against American Legal.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "rear_setback_ft",
+     "label": "Rear yard",
+     "value": 15,
+     "unit": "ft",
+     "value_text": "15 ft",
+     "rule_id": "r1.rear_yard",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 C.3",
+      "title": "R1 One-Family Zone - Rear Yard",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": null,
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "max_rfa_sqft",
+     "label": "Maximum residential floor area",
+     "value": 17552.61,
+     "unit": "sq ft",
+     "value_text": "0.45 x 39,005.8 sq ft = 17,552.61 sq ft",
+     "rule_id": "bmo.rfa.r1",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 C.5",
+      "title": "R1 One-Family Zone - Maximum Residential Floor Area",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": "hillside_area=false",
+     "notes": "2017 BMO amendment (Ord. No. 184,802) reduced R1 from 0.50 to 0.45 and removed most bonuses; a garage exemption (up to 400 sq ft detached / 200 sq ft attached) and covered porch/patio exemptions remain - verify exact exemptions and the paragraph number within 12.08 C. Task spec referenced 12.21.1 A; cross-check which section holds the ratio.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "max_far",
+     "label": "Maximum residential floor area ratio",
+     "value": 0.45,
+     "unit": "FAR",
+     "value_text": "0.45 x lot area",
+     "rule_id": "bmo.rfa.r1",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.08 C.5",
+      "title": "R1 One-Family Zone - Maximum Residential Floor Area",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": "hillside_area=false",
+     "notes": "2017 BMO amendment (Ord. No. 184,802) reduced R1 from 0.50 to 0.45 and removed most bonuses; a garage exemption (up to 400 sq ft detached / 200 sq ft attached) and covered porch/patio exemptions remain - verify exact exemptions and the paragraph number within 12.08 C. Task spec referenced 12.21.1 A; cross-check which section holds the ratio.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "parking_spaces",
+     "label": "Minimum parking",
+     "value": 2,
+     "unit": "spaces",
+     "value_text": "2 covered spaces per single-family dwelling",
+     "rule_id": "parking.single_family",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.21 A.4(a)",
+      "title": "Off-Street Automobile Parking Requirements - Dwelling Units",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "High confidence on 2 covered spaces. Hillside lots on substandard streets may require additional spaces (12.21 A.4(a) / 12.21 C.10); not modelled.\nIf the site is within 1/2 mile of a major transit stop, AB 2097 (Gov. Code 65863.2) removes the minimum.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "adu_max_sqft",
+     "label": "ADU maximum floor area",
+     "value": 1200,
+     "unit": "sq ft",
+     "value_text": "Up to 1,200 sq ft detached; an 800 sq ft ADU must be allowed regardless of floor-area or coverage limits",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "adu_height_ft",
+     "label": "ADU maximum height",
+     "value": 16,
+     "unit": "ft",
+     "value_text": "16 ft (detached ADU); 18 ft within 1/2 mile of major transit or on a lot with a multistory multifamily dwelling",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "adu_setback_ft",
+     "label": "ADU side and rear setbacks",
+     "value": 4,
+     "unit": "ft",
+     "value_text": "4 ft side and rear",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).\nNo ADU parking may be required within 1/2 mile of public transit; otherwise at most 1 space per ADU.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "jadu_max_sqft",
+     "label": "Junior ADU maximum floor area",
+     "value": 500,
+     "unit": "sq ft",
+     "value_text": "500 sq ft within the existing or proposed single-family dwelling",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).",
+     "review_status": "needs_verification"
+    }
+   ]
+  },
+  "sb9": {
+   "eligibility": "unlikely",
+   "reasons": [
+    "Parcel is in a Historic Preservation Overlay Zone (historic district), which SB 9 excludes."
+   ],
+   "citation": {
+    "code": "Gov. Code",
+    "section": "65852.21 / 66411.7",
+    "title": "Two-unit housing developments and urban lot splits (SB 9, 2021; amended by SB 450, 2024)",
+    "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65852.21"
+   },
+   "summary": "SB 9 lets eligible single-family lots add a second primary unit and/or split into two lots (each at least 40% of the original and 1,200 sq ft), ministerially, with 4 ft side and rear setbacks; the City must allow at least two units of 800 sq ft each regardless of its floor-area, coverage or setback limits."
+  },
+  "adu": {
+   "allowed": true,
+   "items": [
+    {
+     "key": "adu_max_sqft",
+     "label": "ADU maximum floor area",
+     "value": 1200,
+     "unit": "sq ft",
+     "value_text": "Up to 1,200 sq ft detached; an 800 sq ft ADU must be allowed regardless of floor-area or coverage limits",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "adu_height_ft",
+     "label": "ADU maximum height",
+     "value": 16,
+     "unit": "ft",
+     "value_text": "16 ft (detached ADU); 18 ft within 1/2 mile of major transit or on a lot with a multistory multifamily dwelling",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "adu_setback_ft",
+     "label": "ADU side and rear setbacks",
+     "value": 4,
+     "unit": "ft",
+     "value_text": "4 ft side and rear",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).\nNo ADU parking may be required within 1/2 mile of public transit; otherwise at most 1 space per ADU.",
+     "review_status": "needs_verification"
+    },
+    {
+     "key": "jadu_max_sqft",
+     "label": "Junior ADU maximum floor area",
+     "value": 500,
+     "unit": "sq ft",
+     "value_text": "500 sq ft within the existing or proposed single-family dwelling",
+     "rule_id": "adu.state_standards",
+     "citation": {
+      "code": "LAMC",
+      "section": "12.22 A.33",
+      "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+     },
+     "conditions": null,
+     "notes": "Figures are state minimums under Gov. Code 66310-66342 as of 2025 (SB 477 renumbering - ADUs 66314-66332, formerly 65852.2; junior ADUs 66333-66339, formerly 65852.22, the source of the 500 sq ft JADU cap); LAMC 12.22 A.33 may be more permissive. Attached ADU height (25 ft or the zone limit) and the 850 / 1,000 sq ft one- and two-bedroom floors should be verified; multifamily lots have additional allowances (up to 25% of existing units as conversions, plus detached units).",
+     "review_status": "needs_verification"
+    }
+   ],
+   "notes": [
+    "ADU and JADU allowances are state minimums; LAMC 12.22 A.33 may be more permissive. An 800 sq ft ADU must be allowed even where it exceeds floor-area or coverage limits.",
+    "In an HPOZ or on a designated historic resource the ADU is still allowed but its design is reviewed by the Office of Historic Resources."
+   ],
+   "citation": {
+    "code": "LAMC",
+    "section": "12.22 A.33",
+    "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   }
+  },
+  "summary": null,
+  "data": {
+   "mode": "fixtures",
+   "vintage": {
+    "zoning": null,
+    "parcels": null,
+    "city_boundary": null,
+    "hillside_area": null,
+    "hcr": null,
+    "vhfhsz": null,
+    "alquist_priolo": null,
+    "fault_rupture_study_area": null,
+    "liquefaction": null,
+    "landslide": null,
+    "hpoz": null,
+    "historic_resource": null,
+    "specific_plan": null,
+    "coastal_zone": null,
+    "cpio": null,
+    "ico": null,
+    "community_plan_area": null,
+    "council_district": null,
+    "major_transit_stop": null,
+    "methane_zone": null,
+    "oil_field": null,
+    "flood_zone": null
+   }
+  },
+  "warnings": [
+   "Data mode is 'fixtures': parcel, zoning and overlay answers come from the recorded GeoJSON fixtures in packages/geo/fixtures, whose expected values are unverified against the live GeoHub / LA County services.",
+   "15 of 15 envelope values have review_status 'needs_verification' against the current LAMC text.",
+   "Not evaluated (layer not loaded in the current store): alquist_priolo, fault_rupture_study_area, liquefaction, landslide, cpio, ico, major_transit_stop, flood_zone, methane_zone, oil_field.",
+   "Data vintage unknown for: zoning, parcels (not recorded)."
+  ],
+  "proposal": {
+   "project_type": "single_family",
+   "source": "extraction",
+   "facts": {
+    "lot_area_sqft": {
+     "value": 39005.0,
+     "unit": "sq ft",
+     "confidence": 0.97,
+     "status": "ok"
+    },
+    "building_footprint_sqft": {
+     "value": 4120.0,
+     "unit": "sq ft",
+     "confidence": 0.93,
+     "status": "ok"
+    },
+    "proposed_rfa_sqft": {
+     "value": 6850.0,
+     "unit": "sq ft",
+     "confidence": 0.95,
+     "status": "ok"
+    },
+    "floor_area_by_level": {
+     "value": {
+      "1": 3900.0,
+      "2": 2950.0
+     },
+     "unit": "sq ft",
+     "confidence": 0.95,
+     "status": "ok"
+    },
+    "proposed_height_ft": {
+     "value": 34.5,
+     "unit": "ft",
+     "confidence": 0.88,
+     "status": "ok"
+    },
+    "height_datum": {
+     "value": "grade",
+     "unit": null,
+     "confidence": 0.8,
+     "status": "ok"
+    },
+    "stories": {
+     "value": 2,
+     "unit": "stories",
+     "confidence": 0.9,
+     "status": "ok"
+    },
+    "front_setback_ft": {
+     "value": 20.0,
+     "unit": "ft",
+     "confidence": 0.91,
+     "status": "ok"
+    },
+    "side_setback_ft": {
+     "value": 4.5,
+     "unit": "ft",
+     "confidence": 0.86,
+     "status": "ok"
+    },
+    "rear_setback_ft": {
+     "value": null,
+     "unit": "ft",
+     "confidence": 0.42,
+     "status": "needs_info"
+    },
+    "parking_spaces": {
+     "value": 2,
+     "unit": "spaces",
+     "confidence": 0.9,
+     "status": "ok"
+    },
+    "parking_covered": {
+     "value": 2,
+     "unit": "spaces",
+     "confidence": 0.9,
+     "status": "ok"
+    },
+    "proposed_units": {
+     "value": 1,
+     "unit": "units",
+     "confidence": 0.95,
+     "status": "ok"
+    },
+    "adu_present": {
+     "value": false,
+     "unit": null,
+     "confidence": 0.85,
+     "status": "ok"
+    },
+    "open_space_sqft": {
+     "value": null,
+     "unit": "sq ft",
+     "confidence": 0.0,
+     "status": "needs_info"
+    }
+   }
+  },
+  "findings": [
+   {
+    "finding_id": "f-001",
+    "rule_id": "r1.lot_area",
+    "title": "R1 minimum lot area and width",
+    "category": "lot",
+    "check": "min_lot_area",
+    "status": "pass",
+    "measured": 39005.8,
+    "limit": 5000,
+    "unit": "sq ft",
+    "message": "Lot area 39,005.8 sq ft meets the 5,000 sq ft minimum and width 150.01 ft meets 50 ft.",
+    "explanation": "A new R1 lot must be at least 5,000 square feet and 50 feet wide. Existing smaller lots that were legally created can usually still be built on.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.08 C.4",
+     "title": "R1 One-Family Zone - Lot Area",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       520.0,
+       310.0,
+       534.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "LOT AREA: 39,005 SF"
+     },
+     {
+      "sheet_number": "A-1",
+      "sheet_title": "SITE PLAN",
+      "page_index": 1,
+      "bbox": [
+       90.0,
+       70.0,
+       520.0,
+       700.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "property line"
+     }
+    ],
+    "fact_keys": [
+     "lot_area_sqft",
+     "lot_width_ft"
+    ],
+    "review_status": "needs_verification",
+    "severity": "info"
+   },
+   {
+    "finding_id": "f-002",
+    "rule_id": "r1.density",
+    "title": "R1 one single-family dwelling per lot",
+    "category": "density",
+    "check": "max_density",
+    "status": "pass",
+    "measured": 1.0,
+    "limit": 1,
+    "unit": "units",
+    "message": "1 unit(s) is within the limit of capped at 1 unit(s).",
+    "explanation": "R1 allows one house per lot. Accessory dwelling units (ADUs), junior ADUs and SB 9 units are allowed on top of that under separate state and local rules.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.08 A",
+     "title": "R1 One-Family Zone - Use",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       584.0,
+       310.0,
+       598.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+     },
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       520.0,
+       310.0,
+       534.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "LOT AREA: 39,005 SF"
+     },
+     {
+      "sheet_number": "A-1",
+      "sheet_title": "SITE PLAN",
+      "page_index": 1,
+      "bbox": [
+       90.0,
+       70.0,
+       520.0,
+       700.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "property line"
+     }
+    ],
+    "fact_keys": [
+     "proposed_units",
+     "lot_area_sqft"
+    ],
+    "review_status": "needs_verification",
+    "severity": "info"
+   },
+   {
+    "finding_id": "f-003",
+    "rule_id": "r1.front_yard",
+    "title": "R1 front yard",
+    "category": "setback",
+    "check": "min_setback",
+    "status": "pass",
+    "measured": 20.0,
+    "limit": 20.0,
+    "unit": "ft",
+    "message": "Front yard 20 ft meets the required 20 ft (20% of lot depth; need not exceed 20 ft).",
+    "explanation": "The house must sit back from the front property line by 20% of the lot depth, but never more than 20 feet is required. Where most houses on the block share a deeper or shallower setback, that \"prevailing setback\" applies instead.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.08 C.1",
+     "title": "R1 One-Family Zone - Front Yard",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-1",
+      "sheet_title": "SITE PLAN",
+      "page_index": 1,
+      "bbox": [
+       300.0,
+       80.0,
+       340.0,
+       94.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "20'-0\" F.Y."
+     },
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       552.0,
+       310.0,
+       566.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "STORIES: 2"
+     }
+    ],
+    "fact_keys": [
+     "front_setback_ft",
+     "lot_depth_ft",
+     "lot_width_ft",
+     "stories"
+    ],
+    "review_status": "needs_verification",
+    "severity": "info"
+   },
+   {
+    "finding_id": "f-004",
+    "rule_id": "r1.side_yard",
+    "title": "R1 side yards",
+    "category": "setback",
+    "check": "min_setback",
+    "status": "fail",
+    "measured": 4.5,
+    "limit": 5.0,
+    "unit": "ft",
+    "message": "Side yard 4.5 ft is less than the required 5 ft (not less than 5 ft; or 10% of lot width (not less than 3 ft) on lots under 50 ft wide; plus 1 ft per story above the 2nd).",
+    "explanation": "Each side yard must be at least 5 feet; on a lot narrower than 50 feet it may be 10% of the lot width instead, but never less than 3 feet. A building taller than two stories needs one extra foot of side yard for each story above the second, and no more than 16 feet is ever required.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.08 C.2",
+     "title": "R1 One-Family Zone - Side Yards",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-1",
+      "sheet_title": "SITE PLAN",
+      "page_index": 1,
+      "bbox": [
+       120.0,
+       300.0,
+       150.0,
+       314.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "4'-6\" S.Y."
+     },
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       552.0,
+       310.0,
+       566.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "STORIES: 2"
+     }
+    ],
+    "fact_keys": [
+     "side_setback_ft",
+     "lot_depth_ft",
+     "lot_width_ft",
+     "stories"
+    ],
+    "review_status": "needs_verification",
+    "severity": "blocker"
+   },
+   {
+    "finding_id": "f-005",
+    "rule_id": "r1.rear_yard",
+    "title": "R1 rear yard",
+    "category": "setback",
+    "check": "min_setback",
+    "status": "needs_info",
+    "measured": null,
+    "limit": 15.0,
+    "unit": "ft",
+    "message": "Missing fact(s): rear_setback_ft.",
+    "explanation": "The main house must stay at least 15 feet from the rear property line. Detached garages and ADUs follow their own, smaller setbacks.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.08 C.3",
+     "title": "R1 One-Family Zone - Rear Yard",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-1",
+      "sheet_title": "SITE PLAN",
+      "page_index": 1,
+      "bbox": [
+       300.0,
+       640.0,
+       340.0,
+       654.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "1?'-0\" R.Y."
+     },
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       552.0,
+       310.0,
+       566.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "STORIES: 2"
+     }
+    ],
+    "fact_keys": [
+     "rear_setback_ft",
+     "lot_depth_ft",
+     "lot_width_ft",
+     "stories"
+    ],
+    "review_status": "needs_verification",
+    "severity": "caution"
+   },
+   {
+    "finding_id": "f-006",
+    "rule_id": "bmo.rfa.r1",
+    "title": "R1 maximum residential floor area (Baseline Mansionization Ordinance)",
+    "category": "floor_area",
+    "check": "max_rfa_ratio",
+    "status": "pass",
+    "measured": 6850.0,
+    "limit": 17552.6,
+    "unit": "sq ft",
+    "message": "Floor area 6,850 sq ft is within 0.45 x lot area = 17,552.6 sq ft.",
+    "explanation": "Outside hillside areas, the total floor area of the house (plus accessory buildings) may not exceed 45% of the lot area. On a 6,000 sq ft lot that is 2,700 sq ft.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.08 C.5",
+     "title": "R1 One-Family Zone - Maximum Residential Floor Area",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       600.0,
+       330.0,
+       660.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "FIRST FLOOR 3,900 SF / SECOND FLOOR 2,950 SF / TOTAL RFA 6,850 SF"
+     },
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       520.0,
+       310.0,
+       534.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "LOT AREA: 39,005 SF"
+     },
+     {
+      "sheet_number": "A-1",
+      "sheet_title": "SITE PLAN",
+      "page_index": 1,
+      "bbox": [
+       90.0,
+       70.0,
+       520.0,
+       700.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "property line"
+     }
+    ],
+    "fact_keys": [
+     "proposed_rfa_sqft",
+     "lot_area_sqft",
+     "height_district"
+    ],
+    "review_status": "needs_verification",
+    "severity": "info"
+   },
+   {
+    "finding_id": "f-007",
+    "rule_id": "bmo.height.single_family",
+    "title": "Single-family zone height limit (Baseline Mansionization Ordinance)",
+    "category": "height",
+    "check": "max_height",
+    "status": "fail",
+    "measured": 34.5,
+    "limit": 33.0,
+    "unit": "ft",
+    "message": "Proposed height 34.5 ft exceeds 33 ft.",
+    "explanation": "In the usual Height District 1, a single-family house outside a hillside area may be up to 33 feet tall, or 28 feet if the roof is flat or pitched at less than 25%. Height is measured as an envelope from the grade at every point.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.21.1 A.1",
+     "title": "Height of Buildings or Structures - Height District No. 1 (RA, RE, RS, R1 zones)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-3",
+      "sheet_title": "ELEVATIONS",
+      "page_index": 3,
+      "bbox": [
+       410.0,
+       120.0,
+       470.0,
+       134.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "34'-6\" T.O. ROOF"
+     },
+     {
+      "sheet_number": "A-3",
+      "sheet_title": "ELEVATIONS",
+      "page_index": 3,
+      "bbox": [
+       72.0,
+       700.0,
+       300.0,
+       714.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "HEIGHTS MEASURED FROM EXISTING GRADE"
+     },
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       552.0,
+       310.0,
+       566.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "STORIES: 2"
+     }
+    ],
+    "fact_keys": [
+     "proposed_height_ft",
+     "height_datum",
+     "roof_slope_pct",
+     "stories",
+     "height_district"
+    ],
+    "review_status": "needs_verification",
+    "severity": "blocker"
+   },
+   {
+    "finding_id": "f-008",
+    "rule_id": "parking.single_family",
+    "title": "Single-family dwelling parking",
+    "category": "parking",
+    "check": "min_parking",
+    "status": "pass",
+    "measured": 2.0,
+    "limit": 2.0,
+    "unit": "spaces",
+    "message": "2 parking space(s) meets the required 2 (2 space(s) per dwelling x 1). Confirm whether the site is within 1/2 mile of a major transit stop (AB 2097 would remove the minimum).",
+    "explanation": "A single-family house needs two covered parking spaces (a garage or carport). Within half a mile of a major transit stop, state law (AB 2097) says the City cannot require any minimum.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.21 A.4(a)",
+     "title": "Off-Street Automobile Parking Requirements - Dwelling Units",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       568.0,
+       310.0,
+       582.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "PARKING: 2 COVERED, 0 UNCOVERED"
+     },
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       584.0,
+       310.0,
+       598.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+     }
+    ],
+    "fact_keys": [
+     "parking_spaces",
+     "parking_covered",
+     "proposed_units",
+     "units_by_habitable_rooms",
+     "near_major_transit"
+    ],
+    "review_status": "needs_verification",
+    "severity": "info"
+   },
+   {
+    "finding_id": "f-009",
+    "rule_id": "adu.state_standards",
+    "title": "Accessory dwelling unit allowances",
+    "category": "adu",
+    "check": "adu_allowance",
+    "status": "not_applicable",
+    "measured": null,
+    "limit": null,
+    "unit": "sq ft",
+    "message": "No ADU proposed on the drawings.",
+    "explanation": "Any lot with a house (or apartments) may add an accessory dwelling unit. A detached ADU of up to 1,200 square feet is allowed, and the City must allow an 800 square foot ADU even if it exceeds the lot's floor-area or coverage limit. Detached ADUs may be 16 feet tall (18 feet within half a mile of major transit or on a multistory apartment lot), need only 4-foot side and rear setbacks, and need no parking near transit. A junior ADU of up to 500 square feet can be carved out of the house.",
+    "citation": {
+     "code": "LAMC",
+     "section": "12.22 A.33",
+     "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+     "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+    },
+    "sheet_refs": [
+     {
+      "sheet_number": "A-0",
+      "sheet_title": "COVER SHEET / PROJECT DATA",
+      "page_index": 0,
+      "bbox": [
+       72.0,
+       584.0,
+       310.0,
+       598.0
+      ],
+      "coord_space": "pdf_points",
+      "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+     }
+    ],
+    "fact_keys": [
+     "adu_present",
+     "adu_type",
+     "adu_floor_area_sqft",
+     "adu_height_ft",
+     "adu_side_setback_ft",
+     "adu_rear_setback_ft",
+     "near_major_transit"
+    ],
+    "review_status": "needs_verification",
+    "severity": "info"
+   }
+  ]
+ },
+ "sheets": [
+  {
+   "page_index": 0,
+   "sheet_number": "A-0",
+   "title": "COVER SHEET / PROJECT DATA",
+   "kind": "title",
+   "width": 792.0,
+   "height": 612.0,
+   "coord_space": "pdf_points",
+   "thumbnail_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/0.png?w=240",
+   "raster_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/0.png",
+   "classification_confidence": 0.98,
+   "classification_method": "heuristic"
+  },
+  {
+   "page_index": 1,
+   "sheet_number": "A-1",
+   "title": "SITE PLAN",
+   "kind": "site_plan",
+   "width": 792.0,
+   "height": 612.0,
+   "coord_space": "pdf_points",
+   "thumbnail_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/1.png?w=240",
+   "raster_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/1.png",
+   "classification_confidence": 0.97,
+   "classification_method": "heuristic"
+  },
+  {
+   "page_index": 2,
+   "sheet_number": "A-2",
+   "title": "FLOOR PLANS",
+   "kind": "floor_plan",
+   "width": 792.0,
+   "height": 612.0,
+   "coord_space": "pdf_points",
+   "thumbnail_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/2.png?w=240",
+   "raster_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/2.png",
+   "classification_confidence": 0.95,
+   "classification_method": "heuristic"
+  },
+  {
+   "page_index": 3,
+   "sheet_number": "A-3",
+   "title": "ELEVATIONS",
+   "kind": "elevation",
+   "width": 792.0,
+   "height": 612.0,
+   "coord_space": "pdf_points",
+   "thumbnail_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/3.png?w=240",
+   "raster_url": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/sheets/3.png",
+   "classification_confidence": 0.96,
+   "classification_method": "heuristic"
+  }
+ ],
+ "facts": [
+  {
+   "key": "lot_area_sqft",
+   "label": "Lot area",
+   "value": 39005.0,
+   "unit": "sq ft",
+   "confidence": 0.97,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      520.0,
+      310.0,
+      534.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "LOT AREA: 39,005 SF"
+    },
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      90.0,
+      70.0,
+      520.0,
+      700.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "property line"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "building_footprint_sqft",
+   "label": "Building footprint",
+   "value": 4120.0,
+   "unit": "sq ft",
+   "confidence": 0.93,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      536.0,
+      310.0,
+      550.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "BUILDING FOOTPRINT: 4,120 SF"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "proposed_rfa_sqft",
+   "label": "Residential floor area (total)",
+   "value": 6850.0,
+   "unit": "sq ft",
+   "confidence": 0.95,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      600.0,
+      330.0,
+      660.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "FIRST FLOOR 3,900 SF / SECOND FLOOR 2,950 SF / TOTAL RFA 6,850 SF"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "floor_area_by_level",
+   "label": "Floor area by level",
+   "value": {
+    "1": 3900.0,
+    "2": 2950.0
+   },
+   "unit": "sq ft",
+   "confidence": 0.95,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      600.0,
+      330.0,
+      660.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "FIRST FLOOR 3,900 SF / SECOND FLOOR 2,950 SF"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "proposed_height_ft",
+   "label": "Building height",
+   "value": 34.5,
+   "unit": "ft",
+   "confidence": 0.88,
+   "status": "ok",
+   "method": "dimension_string",
+   "sources": [
+    {
+     "sheet_number": "A-3",
+     "sheet_title": "ELEVATIONS",
+     "page_index": 3,
+     "bbox": [
+      410.0,
+      120.0,
+      470.0,
+      134.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "34'-6\" T.O. ROOF"
+    }
+   ],
+   "note": "Measured from grade per the elevation datum note."
+  },
+  {
+   "key": "height_datum",
+   "label": "Height measured from",
+   "value": "grade",
+   "unit": null,
+   "confidence": 0.8,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-3",
+     "sheet_title": "ELEVATIONS",
+     "page_index": 3,
+     "bbox": [
+      72.0,
+      700.0,
+      300.0,
+      714.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "HEIGHTS MEASURED FROM EXISTING GRADE"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "stories",
+   "label": "Stories",
+   "value": 2,
+   "unit": "stories",
+   "confidence": 0.9,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      552.0,
+      310.0,
+      566.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "STORIES: 2"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "front_setback_ft",
+   "label": "Front setback",
+   "value": 20.0,
+   "unit": "ft",
+   "confidence": 0.91,
+   "status": "ok",
+   "method": "dimension_string",
+   "sources": [
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      300.0,
+      80.0,
+      340.0,
+      94.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "20'-0\" F.Y."
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "side_setback_ft",
+   "label": "Side setback (smallest)",
+   "value": 4.5,
+   "unit": "ft",
+   "confidence": 0.86,
+   "status": "ok",
+   "method": "dimension_string",
+   "sources": [
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      120.0,
+      300.0,
+      150.0,
+      314.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "4'-6\" S.Y."
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "rear_setback_ft",
+   "label": "Rear setback",
+   "value": null,
+   "unit": "ft",
+   "confidence": 0.42,
+   "status": "needs_info",
+   "method": "dimension_string",
+   "sources": [
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      300.0,
+      640.0,
+      340.0,
+      654.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "1?'-0\" R.Y."
+    }
+   ],
+   "note": "Confidence 0.42 is below the 0.60 threshold for setbacks; the dimension string was partly illegible."
+  },
+  {
+   "key": "parking_spaces",
+   "label": "Parking spaces (total)",
+   "value": 2,
+   "unit": "spaces",
+   "confidence": 0.9,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      568.0,
+      310.0,
+      582.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "PARKING: 2 COVERED, 0 UNCOVERED"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "parking_covered",
+   "label": "Covered parking spaces",
+   "value": 2,
+   "unit": "spaces",
+   "confidence": 0.9,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      568.0,
+      310.0,
+      582.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "PARKING: 2 COVERED, 0 UNCOVERED"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "proposed_units",
+   "label": "Dwelling units",
+   "value": 1,
+   "unit": "units",
+   "confidence": 0.95,
+   "status": "ok",
+   "method": "text_table",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      584.0,
+      310.0,
+      598.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+    }
+   ],
+   "note": null
+  },
+  {
+   "key": "adu_present",
+   "label": "ADU on the plans",
+   "value": false,
+   "unit": null,
+   "confidence": 0.85,
+   "status": "ok",
+   "method": "computed",
+   "sources": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      584.0,
+      310.0,
+      598.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+    }
+   ],
+   "note": "No sheet, schedule or note mentions an ADU/JADU."
+  },
+  {
+   "key": "open_space_sqft",
+   "label": "Usable open space",
+   "value": null,
+   "unit": "sq ft",
+   "confidence": 0.0,
+   "status": "needs_info",
+   "method": "text_table",
+   "sources": [],
+   "note": "Not stated on any sheet (not required below 6 units)."
+  }
+ ],
+ "findings": [
+  {
+   "finding_id": "f-001",
+   "rule_id": "r1.lot_area",
+   "title": "R1 minimum lot area and width",
+   "category": "lot",
+   "check": "min_lot_area",
+   "status": "pass",
+   "measured": 39005.8,
+   "limit": 5000,
+   "unit": "sq ft",
+   "message": "Lot area 39,005.8 sq ft meets the 5,000 sq ft minimum and width 150.01 ft meets 50 ft.",
+   "explanation": "A new R1 lot must be at least 5,000 square feet and 50 feet wide. Existing smaller lots that were legally created can usually still be built on.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.08 C.4",
+    "title": "R1 One-Family Zone - Lot Area",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      520.0,
+      310.0,
+      534.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "LOT AREA: 39,005 SF"
+    },
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      90.0,
+      70.0,
+      520.0,
+      700.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "property line"
+    }
+   ],
+   "fact_keys": [
+    "lot_area_sqft",
+    "lot_width_ft"
+   ],
+   "review_status": "needs_verification",
+   "severity": "info"
+  },
+  {
+   "finding_id": "f-002",
+   "rule_id": "r1.density",
+   "title": "R1 one single-family dwelling per lot",
+   "category": "density",
+   "check": "max_density",
+   "status": "pass",
+   "measured": 1.0,
+   "limit": 1,
+   "unit": "units",
+   "message": "1 unit(s) is within the limit of capped at 1 unit(s).",
+   "explanation": "R1 allows one house per lot. Accessory dwelling units (ADUs), junior ADUs and SB 9 units are allowed on top of that under separate state and local rules.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.08 A",
+    "title": "R1 One-Family Zone - Use",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      584.0,
+      310.0,
+      598.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+    },
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      520.0,
+      310.0,
+      534.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "LOT AREA: 39,005 SF"
+    },
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      90.0,
+      70.0,
+      520.0,
+      700.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "property line"
+    }
+   ],
+   "fact_keys": [
+    "proposed_units",
+    "lot_area_sqft"
+   ],
+   "review_status": "needs_verification",
+   "severity": "info"
+  },
+  {
+   "finding_id": "f-003",
+   "rule_id": "r1.front_yard",
+   "title": "R1 front yard",
+   "category": "setback",
+   "check": "min_setback",
+   "status": "pass",
+   "measured": 20.0,
+   "limit": 20.0,
+   "unit": "ft",
+   "message": "Front yard 20 ft meets the required 20 ft (20% of lot depth; need not exceed 20 ft).",
+   "explanation": "The house must sit back from the front property line by 20% of the lot depth, but never more than 20 feet is required. Where most houses on the block share a deeper or shallower setback, that \"prevailing setback\" applies instead.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.08 C.1",
+    "title": "R1 One-Family Zone - Front Yard",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      300.0,
+      80.0,
+      340.0,
+      94.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "20'-0\" F.Y."
+    },
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      552.0,
+      310.0,
+      566.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "STORIES: 2"
+    }
+   ],
+   "fact_keys": [
+    "front_setback_ft",
+    "lot_depth_ft",
+    "lot_width_ft",
+    "stories"
+   ],
+   "review_status": "needs_verification",
+   "severity": "info"
+  },
+  {
+   "finding_id": "f-004",
+   "rule_id": "r1.side_yard",
+   "title": "R1 side yards",
+   "category": "setback",
+   "check": "min_setback",
+   "status": "fail",
+   "measured": 4.5,
+   "limit": 5.0,
+   "unit": "ft",
+   "message": "Side yard 4.5 ft is less than the required 5 ft (not less than 5 ft; or 10% of lot width (not less than 3 ft) on lots under 50 ft wide; plus 1 ft per story above the 2nd).",
+   "explanation": "Each side yard must be at least 5 feet; on a lot narrower than 50 feet it may be 10% of the lot width instead, but never less than 3 feet. A building taller than two stories needs one extra foot of side yard for each story above the second, and no more than 16 feet is ever required.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.08 C.2",
+    "title": "R1 One-Family Zone - Side Yards",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      120.0,
+      300.0,
+      150.0,
+      314.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "4'-6\" S.Y."
+    },
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      552.0,
+      310.0,
+      566.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "STORIES: 2"
+    }
+   ],
+   "fact_keys": [
+    "side_setback_ft",
+    "lot_depth_ft",
+    "lot_width_ft",
+    "stories"
+   ],
+   "review_status": "needs_verification",
+   "severity": "blocker"
+  },
+  {
+   "finding_id": "f-005",
+   "rule_id": "r1.rear_yard",
+   "title": "R1 rear yard",
+   "category": "setback",
+   "check": "min_setback",
+   "status": "needs_info",
+   "measured": null,
+   "limit": 15.0,
+   "unit": "ft",
+   "message": "Missing fact(s): rear_setback_ft.",
+   "explanation": "The main house must stay at least 15 feet from the rear property line. Detached garages and ADUs follow their own, smaller setbacks.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.08 C.3",
+    "title": "R1 One-Family Zone - Rear Yard",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      300.0,
+      640.0,
+      340.0,
+      654.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "1?'-0\" R.Y."
+    },
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      552.0,
+      310.0,
+      566.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "STORIES: 2"
+    }
+   ],
+   "fact_keys": [
+    "rear_setback_ft",
+    "lot_depth_ft",
+    "lot_width_ft",
+    "stories"
+   ],
+   "review_status": "needs_verification",
+   "severity": "caution"
+  },
+  {
+   "finding_id": "f-006",
+   "rule_id": "bmo.rfa.r1",
+   "title": "R1 maximum residential floor area (Baseline Mansionization Ordinance)",
+   "category": "floor_area",
+   "check": "max_rfa_ratio",
+   "status": "pass",
+   "measured": 6850.0,
+   "limit": 17552.6,
+   "unit": "sq ft",
+   "message": "Floor area 6,850 sq ft is within 0.45 x lot area = 17,552.6 sq ft.",
+   "explanation": "Outside hillside areas, the total floor area of the house (plus accessory buildings) may not exceed 45% of the lot area. On a 6,000 sq ft lot that is 2,700 sq ft.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.08 C.5",
+    "title": "R1 One-Family Zone - Maximum Residential Floor Area",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      600.0,
+      330.0,
+      660.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "FIRST FLOOR 3,900 SF / SECOND FLOOR 2,950 SF / TOTAL RFA 6,850 SF"
+    },
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      520.0,
+      310.0,
+      534.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "LOT AREA: 39,005 SF"
+    },
+    {
+     "sheet_number": "A-1",
+     "sheet_title": "SITE PLAN",
+     "page_index": 1,
+     "bbox": [
+      90.0,
+      70.0,
+      520.0,
+      700.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "property line"
+    }
+   ],
+   "fact_keys": [
+    "proposed_rfa_sqft",
+    "lot_area_sqft",
+    "height_district"
+   ],
+   "review_status": "needs_verification",
+   "severity": "info"
+  },
+  {
+   "finding_id": "f-007",
+   "rule_id": "bmo.height.single_family",
+   "title": "Single-family zone height limit (Baseline Mansionization Ordinance)",
+   "category": "height",
+   "check": "max_height",
+   "status": "fail",
+   "measured": 34.5,
+   "limit": 33.0,
+   "unit": "ft",
+   "message": "Proposed height 34.5 ft exceeds 33 ft.",
+   "explanation": "In the usual Height District 1, a single-family house outside a hillside area may be up to 33 feet tall, or 28 feet if the roof is flat or pitched at less than 25%. Height is measured as an envelope from the grade at every point.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.21.1 A.1",
+    "title": "Height of Buildings or Structures - Height District No. 1 (RA, RE, RS, R1 zones)",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-3",
+     "sheet_title": "ELEVATIONS",
+     "page_index": 3,
+     "bbox": [
+      410.0,
+      120.0,
+      470.0,
+      134.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "34'-6\" T.O. ROOF"
+    },
+    {
+     "sheet_number": "A-3",
+     "sheet_title": "ELEVATIONS",
+     "page_index": 3,
+     "bbox": [
+      72.0,
+      700.0,
+      300.0,
+      714.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "HEIGHTS MEASURED FROM EXISTING GRADE"
+    },
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      552.0,
+      310.0,
+      566.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "STORIES: 2"
+    }
+   ],
+   "fact_keys": [
+    "proposed_height_ft",
+    "height_datum",
+    "roof_slope_pct",
+    "stories",
+    "height_district"
+   ],
+   "review_status": "needs_verification",
+   "severity": "blocker"
+  },
+  {
+   "finding_id": "f-008",
+   "rule_id": "parking.single_family",
+   "title": "Single-family dwelling parking",
+   "category": "parking",
+   "check": "min_parking",
+   "status": "pass",
+   "measured": 2.0,
+   "limit": 2.0,
+   "unit": "spaces",
+   "message": "2 parking space(s) meets the required 2 (2 space(s) per dwelling x 1). Confirm whether the site is within 1/2 mile of a major transit stop (AB 2097 would remove the minimum).",
+   "explanation": "A single-family house needs two covered parking spaces (a garage or carport). Within half a mile of a major transit stop, state law (AB 2097) says the City cannot require any minimum.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.21 A.4(a)",
+    "title": "Off-Street Automobile Parking Requirements - Dwelling Units",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      568.0,
+      310.0,
+      582.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "PARKING: 2 COVERED, 0 UNCOVERED"
+    },
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      584.0,
+      310.0,
+      598.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+    }
+   ],
+   "fact_keys": [
+    "parking_spaces",
+    "parking_covered",
+    "proposed_units",
+    "units_by_habitable_rooms",
+    "near_major_transit"
+   ],
+   "review_status": "needs_verification",
+   "severity": "info"
+  },
+  {
+   "finding_id": "f-009",
+   "rule_id": "adu.state_standards",
+   "title": "Accessory dwelling unit allowances",
+   "category": "adu",
+   "check": "adu_allowance",
+   "status": "not_applicable",
+   "measured": null,
+   "limit": null,
+   "unit": "sq ft",
+   "message": "No ADU proposed on the drawings.",
+   "explanation": "Any lot with a house (or apartments) may add an accessory dwelling unit. A detached ADU of up to 1,200 square feet is allowed, and the City must allow an 800 square foot ADU even if it exceeds the lot's floor-area or coverage limit. Detached ADUs may be 16 feet tall (18 feet within half a mile of major transit or on a multistory apartment lot), need only 4-foot side and rear setbacks, and need no parking near transit. A junior ADU of up to 500 square feet can be carved out of the house.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.22 A.33",
+    "title": "Accessory Dwelling Units (implementing Gov. Code 66310-66342: ADUs 66314-66332, formerly 65852.2; JADUs 66333-66339, formerly 65852.22)",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "sheet_refs": [
+    {
+     "sheet_number": "A-0",
+     "sheet_title": "COVER SHEET / PROJECT DATA",
+     "page_index": 0,
+     "bbox": [
+      72.0,
+      584.0,
+      310.0,
+      598.0
+     ],
+     "coord_space": "pdf_points",
+     "raw_text": "UNITS: 1 (SINGLE-FAMILY DWELLING)"
+    }
+   ],
+   "fact_keys": [
+    "adu_present",
+    "adu_type",
+    "adu_floor_area_sqft",
+    "adu_height_ft",
+    "adu_side_setback_ft",
+    "adu_rear_setback_ft",
+    "near_major_transit"
+   ],
+   "review_status": "needs_verification",
+   "severity": "info"
+  }
+ ],
+ "markups": [
+  {
+   "id": "m-001",
+   "page_index": 0,
+   "kind": "bbox",
+   "coords": [
+    72.0,
+    520.0,
+    310.0,
+    534.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#16a34a",
+   "label": "Lot area 39,005 sq ft - Lot area 39,005.8 sq ft meets the 5,000 sq ft minimum and width 150.01 ft meets 50 ft (LAMC 12.0",
+   "finding_id": "f-001",
+   "fact_key": "lot_area_sqft",
+   "status": "pass"
+  },
+  {
+   "id": "m-002",
+   "page_index": 0,
+   "kind": "bbox",
+   "coords": [
+    72.0,
+    584.0,
+    310.0,
+    598.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#16a34a",
+   "label": "Dwelling units 1 units - 1 unit(s) is within the limit of capped at 1 unit(s) (LAMC 12.08 A)",
+   "finding_id": "f-002",
+   "fact_key": "proposed_units",
+   "status": "pass"
+  },
+  {
+   "id": "m-003",
+   "page_index": 1,
+   "kind": "bbox",
+   "coords": [
+    300.0,
+    80.0,
+    340.0,
+    94.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#16a34a",
+   "label": "Front setback 20 ft - Front yard 20 ft meets the required 20 ft (20% of lot depth; need not exceed 20 ft) (LAMC 12.08 C.",
+   "finding_id": "f-003",
+   "fact_key": "front_setback_ft",
+   "status": "pass"
+  },
+  {
+   "id": "m-004",
+   "page_index": 1,
+   "kind": "bbox",
+   "coords": [
+    120.0,
+    300.0,
+    150.0,
+    314.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#dc2626",
+   "label": "Side setback (smallest) 4.5 ft - Side yard 4.5 ft is less than the required 5 ft (not less than 5 ft; or 10% of lot widt",
+   "finding_id": "f-004",
+   "fact_key": "side_setback_ft",
+   "status": "fail"
+  },
+  {
+   "id": "m-005",
+   "page_index": 1,
+   "kind": "bbox",
+   "coords": [
+    300.0,
+    640.0,
+    340.0,
+    654.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#d97706",
+   "label": "Rear setback not read ft - Missing fact(s): rear_setback_ft (LAMC 12.08 C.3)",
+   "finding_id": "f-005",
+   "fact_key": "rear_setback_ft",
+   "status": "needs_info"
+  },
+  {
+   "id": "m-006",
+   "page_index": 0,
+   "kind": "bbox",
+   "coords": [
+    72.0,
+    600.0,
+    330.0,
+    660.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#16a34a",
+   "label": "Residential floor area (total) 6,850 sq ft - Floor area 6,850 sq ft is within 0.45 x lot area = 17,552.6 sq ft (LAMC 12.",
+   "finding_id": "f-006",
+   "fact_key": "proposed_rfa_sqft",
+   "status": "pass"
+  },
+  {
+   "id": "m-007",
+   "page_index": 3,
+   "kind": "bbox",
+   "coords": [
+    410.0,
+    120.0,
+    470.0,
+    134.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#dc2626",
+   "label": "Building height 34.5 ft - Proposed height 34.5 ft exceeds 33 ft (LAMC 12.21.1 A.1)",
+   "finding_id": "f-007",
+   "fact_key": "proposed_height_ft",
+   "status": "fail"
+  },
+  {
+   "id": "m-008",
+   "page_index": 0,
+   "kind": "bbox",
+   "coords": [
+    72.0,
+    568.0,
+    310.0,
+    582.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#16a34a",
+   "label": "Parking spaces (total) 2 spaces - 2 parking space(s) meets the required 2 (2 space(s) per dwelling x 1) (LAMC 12.21 A.4(",
+   "finding_id": "f-008",
+   "fact_key": "parking_spaces",
+   "status": "pass"
+  },
+  {
+   "id": "m-009",
+   "page_index": 1,
+   "kind": "polyline",
+   "coords": [
+    [
+     90.0,
+     70.0
+    ],
+    [
+     520.0,
+     70.0
+    ],
+    [
+     520.0,
+     700.0
+    ],
+    [
+     90.0,
+     700.0
+    ],
+    [
+     90.0,
+     70.0
+    ]
+   ],
+   "coord_space": "pdf_points",
+   "color": "#2563eb",
+   "label": "Property line (site plan)",
+   "finding_id": null,
+   "fact_key": "lot_area_sqft",
+   "status": "fact"
+  },
+  {
+   "id": "m-010",
+   "page_index": 0,
+   "kind": "bbox",
+   "coords": [
+    72.0,
+    536.0,
+    310.0,
+    550.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#2563eb",
+   "label": "Building footprint: BUILDING FOOTPRINT: 4,120 SF",
+   "finding_id": null,
+   "fact_key": "building_footprint_sqft",
+   "status": "fact"
+  },
+  {
+   "id": "m-011",
+   "page_index": 3,
+   "kind": "bbox",
+   "coords": [
+    72.0,
+    700.0,
+    300.0,
+    714.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#2563eb",
+   "label": "Height measured from: HEIGHTS MEASURED FROM EXISTING GRADE",
+   "finding_id": null,
+   "fact_key": "height_datum",
+   "status": "fact"
+  },
+  {
+   "id": "m-012",
+   "page_index": 0,
+   "kind": "bbox",
+   "coords": [
+    72.0,
+    552.0,
+    310.0,
+    566.0
+   ],
+   "coord_space": "pdf_points",
+   "color": "#2563eb",
+   "label": "Stories: STORIES: 2",
+   "finding_id": null,
+   "fact_key": "stories",
+   "status": "fact"
+  }
+ ],
+ "commonly_cited": [
+  {
+   "correction_id": "zon.height.datum",
+   "topic": "height",
+   "text": "Show the height datum and the maximum building height on all elevations, measured per LAMC 12.03 (grade) and the BMO/BHO method; dimension the highest ridge/parapet.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.03",
+    "title": "Definitions: Grade; Height of Building",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "project_types": [
+    "single_family",
+    "duplex"
+   ],
+   "triggered_by": [
+    "height"
+   ],
+   "frequency": "common",
+   "source": "curated",
+   "review_status": "needs_verification",
+   "notes": null
+  },
+  {
+   "correction_id": "zon.setback.dimension",
+   "topic": "setbacks",
+   "text": "Dimension all yards from the property lines to the nearest building wall, eave and projections on the site plan; show prevailing front-yard setback where it applies.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.08 C",
+    "title": "R1 yards",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "project_types": [
+    "single_family",
+    "duplex",
+    "small_multifamily",
+    "adu"
+   ],
+   "triggered_by": [
+    "setbacks"
+   ],
+   "frequency": "common",
+   "source": "curated",
+   "review_status": "needs_verification",
+   "notes": null
+  },
+  {
+   "correction_id": "zon.rfa.table",
+   "topic": "floor_area",
+   "text": "Provide a Residential Floor Area calculation table per floor including covered porches, patios, breezeways and garage area over 400 sq ft, per LAMC 12.03 definition.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.03",
+    "title": "Definitions: Residential Floor Area",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "project_types": [
+    "single_family"
+   ],
+   "triggered_by": [
+    "rfa"
+   ],
+   "frequency": "common",
+   "source": "curated",
+   "review_status": "needs_verification",
+   "notes": null
+  },
+  {
+   "correction_id": "zon.hpoz.coa",
+   "topic": "hpoz",
+   "text": "Project is within an HPOZ: obtain Office of Historic Resources clearance (Certificate of Appropriateness or Conforming Work) before plan check sign-off.",
+   "citation": {
+    "code": "LAMC",
+    "section": "12.20.3",
+    "title": "Historic Preservation Overlay Zone",
+    "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-129640"
+   },
+   "project_types": [
+    "single_family",
+    "duplex",
+    "small_multifamily",
+    "adu"
+   ],
+   "triggered_by": [
+    "hpoz"
+   ],
+   "frequency": "common",
+   "source": "curated",
+   "review_status": "needs_verification",
+   "notes": null
+  }
+ ],
+ "summary": {
+  "text": "## What the drawings show\n\nThe set proposes one two-story single-family dwelling of 6,850 sq ft of residential floor area on a 39,005 sq ft R1-1 lot (LAMC 12.08 A), 34'-6\" tall measured from grade (LAMC 12.21.1 A.1).\n\n## Findings\n\n- **Height**: 34.5 ft exceeds the 33 ft BMO limit (LAMC 12.21.1 A.1) - see A-3.\n- **Side yard**: 4.5 ft is less than the 5 ft required (LAMC 12.08 C.2) - see A-1.\n- **Rear yard**: could not be read on A-1; the rule requires 15 ft (LAMC 12.08 C.3).\n- Lot area, floor area, front yard, parking and density are within their limits; no ADU is proposed.\n\n## Next steps\n\n1. Confirm the rear-yard dimension on A-1 and the height datum on A-3.\n2. Expect LADBS to ask for an RFA table and dimensioned yards (commonly cited for projects like this).\n3. The lot is in the Windsor Square HPOZ (LAMC 12.20.3): obtain OHR clearance.\n\nPre-check, not approval. Facts were extracted from the uploaded drawings by software and may be wrong or incomplete; zoning and hazard data come from public GIS layers and may be out of date. Final determinations are made by LADBS and Los Angeles City Planning. Nothing here is a permit, a clearance or a compliance finding.",
+  "generated_by": "template",
+  "model": null,
+  "citations": [
+   "LAMC 12.08 A",
+   "LAMC 12.21.1 A.1",
+   "LAMC 12.08 C.2",
+   "LAMC 12.08 C.3",
+   "LAMC 12.20.3"
+  ],
+  "tool_calls": []
+ },
+ "stats": {
+  "findings": {
+   "pass": 5,
+   "fail": 2,
+   "needs_info": 1,
+   "not_applicable": 1
+  },
+  "facts": {
+   "ok": 13,
+   "needs_info": 2
+  },
+  "sheets_by_kind": {
+   "title": 1,
+   "site_plan": 1,
+   "floor_plan": 1,
+   "elevation": 1
+  }
+ },
+ "extraction": {
+  "backend": "deterministic",
+  "vision_model": null,
+  "confidence_thresholds": {
+   "default": 0.6,
+   "lot_area_sqft": 0.7,
+   "proposed_height_ft": 0.6,
+   "proposed_rfa_sqft": 0.7
+  },
+  "pipeline_version": "2.0.0",
+  "warnings": [
+   "Sheet understanding backend is 'deterministic' (no vision model); facts come from text-layer heuristics only."
+  ]
+ },
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cost_usd": 0.0,
+  "model": null
+ },
+ "links": {
+  "json": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/report.json",
+  "pdf": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/report.pdf",
+  "file": "/plancheck/jobs/6f1d6a7e-8a0b-4a5e-9f3a-0c2b1d4e5f60/file"
+ },
+ "warnings": [
+  "Extraction confidence for rear_setback_ft (0.42) is below the 0.60 threshold; the fact was emitted as needs_info, not guessed.",
+  "Data mode is 'fixtures': parcel, zoning and overlay answers come from the recorded GeoJSON fixtures in packages/geo/fixtures, whose expected values are unverified against the live GeoHub / LA County services.",
+  "15 of 15 envelope values have review_status 'needs_verification' against the current LAMC text.",
+  "Not evaluated (layer not loaded in the current store): alquist_priolo, fault_rupture_study_area, liquefaction, landslide, cpio, ico, major_transit_stop, flood_zone, methane_zone, oil_field.",
+  "Data vintage unknown for: zoning, parcels (not recorded)."
+ ]
+}

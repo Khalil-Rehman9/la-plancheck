@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TooltipProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>
-          <footer className="print-hidden border-t">
+          <footer data-site-footer className="print-hidden border-t">
             <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
               <span>LA PlanCheck is a pre-check, not approval. Verify with LADBS and ZIMAS.</span>
               <span>Zoning data: Los Angeles City Planning via LA GeoHub. Rules cite the LAMC.</span>

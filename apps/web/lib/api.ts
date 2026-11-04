@@ -1,9 +1,21 @@
 /**
  * Typed client for the LA PlanCheck API.
  *
- * The types below mirror `docs/dev/PHASE1_CONTRACTS.md` section 3 (`POST /feasibility`)
- * exactly. Keep them in sync with `apps/api/lapc_api/schemas.py`.
+ * The types below mirror `docs/dev/PHASE1_CONTRACTS.md` section 3 (`POST /feasibility`) and the
+ * Phase 2 additions of `docs/dev/PHASE2_CONTRACTS.md` sections 6.1-6.2 and 7 exactly. Keep them
+ * in sync with `apps/api/lapc_api/schemas.py`; the plan-check shapes live in `lib/plancheck.ts`.
  */
+import { authHeaders } from "@/lib/auth";
+import type {
+  CheckoutResponse,
+  Finding,
+  JobCreated,
+  JobList,
+  JobStatus,
+  MeResponse,
+  ProjectType,
+  Proposal,
+} from "@/lib/plancheck";
 
 // ---------------------------------------------------------------------------
 // Shared pieces
@@ -171,6 +183,19 @@ export interface FeasibilityReport {
   summary: ReportSummary | null;
   data: ReportData;
   warnings: string[];
+  /** Schema 1.1: the proposal the findings were checked against; `null` without one. */
+  proposal: Proposal | null;
+  /** Schema 1.1: `run_checks` output; `[]` without a proposal. */
+  findings: Finding[];
+}
+
+/**
+ * `proposal` of `POST /feasibility` (schema 1.1). A fact value is a plain value or a
+ * `{value, unit, confidence, status, note}` spec; the API converts it with `Proposal.from_simple`.
+ */
+export interface ProposalInput {
+  project_type?: ProjectType | null;
+  facts: Record<string, unknown>;
 }
 
 /** Request body of `POST /feasibility`. Exactly one of `address` / `apn` should be set. */
@@ -178,7 +203,7 @@ export interface FeasibilityRequest {
   address?: string;
   apn?: string;
   include_summary?: boolean;
-  proposal?: null;
+  proposal?: ProposalInput | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -224,10 +249,62 @@ export type ApiErrorCode =
   | "parcel_not_found"
   | "geocode_failed"
   | "outside_city_of_la"
+  | "unsupported_file_type"
+  | "upload_too_large"
+  | "payment_required"
+  | "unauthorized"
+  | "job_forbidden"
+  | "job_not_found"
+  | "job_not_done"
+  | "sheet_not_found"
+  | "billing_disabled"
+  | "invalid_signature"
   | "validation_error"
   | "network_error"
   | "bad_response"
   | "http_error";
+
+/** Short titles for every contract error code (used by the error cards). */
+export const API_ERROR_TITLES: Record<ApiErrorCode, string> = {
+  parcel_not_found: "No parcel found",
+  geocode_failed: "Address not found",
+  outside_city_of_la: "Outside the City of Los Angeles",
+  unsupported_file_type: "Unsupported file type",
+  upload_too_large: "File too large",
+  payment_required: "No credits left",
+  unauthorized: "Sign-in required",
+  job_forbidden: "Not your job",
+  job_not_found: "Job not found",
+  job_not_done: "Report not ready",
+  sheet_not_found: "Sheet not found",
+  billing_disabled: "Billing is off",
+  invalid_signature: "Invalid signature",
+  validation_error: "Invalid request",
+  network_error: "API unreachable",
+  bad_response: "Unexpected response",
+  http_error: "Request failed",
+};
+
+/** Title for an error code; unknown codes get a generic title. */
+export function apiErrorTitle(code: string): string {
+  return (API_ERROR_TITLES as Record<string, string>)[code] ?? "Request failed";
+}
+
+/** Contract error code implied by an HTTP status when the body carries none (e.g. a proxy's 413 page). */
+export function codeForStatus(status: number): ApiErrorCode {
+  switch (status) {
+    case 401:
+      return "unauthorized";
+    case 402:
+      return "payment_required";
+    case 413:
+      return "upload_too_large";
+    case 422:
+      return "validation_error";
+    default:
+      return "http_error";
+  }
+}
 
 /** Error raised by the API client. `code` is the API's error code when the API supplied one. */
 export class ApiError extends Error {
@@ -258,7 +335,7 @@ export function parseApiError(status: number, body: unknown): ApiError {
     const detail = (body as { detail: unknown }).detail;
     if (detail && typeof detail === "object" && !Array.isArray(detail)) {
       const d = detail as { code?: unknown; message?: unknown };
-      const code = typeof d.code === "string" ? d.code : "http_error";
+      const code = typeof d.code === "string" ? d.code : codeForStatus(status);
       const message =
         typeof d.message === "string" ? d.message : `Request failed with status ${status}`;
       return new ApiError(message, { status, code });
@@ -273,10 +350,13 @@ export function parseApiError(status: number, body: unknown): ApiError {
       return new ApiError(message || "Invalid request", { status, code: "validation_error" });
     }
     if (typeof detail === "string") {
-      return new ApiError(detail, { status, code: "http_error" });
+      return new ApiError(detail, { status, code: codeForStatus(status) });
     }
   }
-  return new ApiError(`Request failed with status ${status}`, { status, code: "http_error" });
+  return new ApiError(`Request failed with status ${status}`, {
+    status,
+    code: codeForStatus(status),
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -305,11 +385,63 @@ async function readJson(res: Response): Promise<unknown> {
   }
 }
 
+/**
+ * Make `pathOrUrl` absolute against `apiBase()`.
+ *
+ * The API returns root-relative paths (`links.*`, `thumbnail_url`, `raster_url`,
+ * `source.file_url`) unless `LAPC_PUBLIC_API_URL` is set; absolute URLs (any scheme) pass
+ * through unchanged. Idempotent for a relative base such as `/api`: a path that already starts
+ * with the base is returned as is.
+ */
+export function absoluteApiUrl(pathOrUrl: string): string {
+  const value = pathOrUrl.trim();
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value) || value.startsWith("//")) return value;
+  const base = apiBase();
+  const path = value.startsWith("/") ? value : `/${value}`;
+  if (!/^https?:\/\//i.test(base) && (path === base || path.startsWith(`${base}/`))) return path;
+  return `${base}${path}`;
+}
+
+/** Root-relative `GET /plancheck/jobs/{id}/sheets/{n}.png[?w=]` path (wrap in `absoluteApiUrl`). */
+export function jobSheetPngUrl(jobId: string, pageIndex: number, width?: number): string {
+  const base = `/plancheck/jobs/${encodeURIComponent(jobId)}/sheets/${pageIndex}.png`;
+  return width && width > 0 ? `${base}?w=${Math.round(width)}` : base;
+}
+
+/** Root-relative `GET /plancheck/jobs/{id}/file` path. */
+export function jobFileUrl(jobId: string): string {
+  return `/plancheck/jobs/${encodeURIComponent(jobId)}/file`;
+}
+
+/** Root-relative `GET /plancheck/jobs/{id}/report.pdf` path. */
+export function jobReportPdfUrl(jobId: string): string {
+  return `/plancheck/jobs/${encodeURIComponent(jobId)}/report.pdf`;
+}
+
+/** Root-relative `GET /plancheck/jobs/{id}/report.json` path. */
+export function jobReportJsonUrl(jobId: string): string {
+  return `/plancheck/jobs/${encodeURIComponent(jobId)}/report.json`;
+}
+
+/** Root-relative `GET /feasibility/report.pdf?address=|apn=[&include_summary=]` path. */
+export function feasibilityPdfUrl(
+  params: Pick<FeasibilityRequest, "address" | "apn" | "include_summary">,
+): string {
+  const q = new URLSearchParams();
+  if (params.apn) q.set("apn", params.apn);
+  else if (params.address) q.set("address", params.address);
+  if (params.include_summary !== undefined) q.set("include_summary", String(params.include_summary));
+  const query = q.toString();
+  return query ? `/feasibility/report.pdf?${query}` : "/feasibility/report.pdf";
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = `${apiBase()}${path}`;
+  const url = absoluteApiUrl(path);
   let res: Response;
   try {
-    res = await fetch(url, { cache: "no-store", ...init });
+    const auth = await authHeaders();
+    const headers = { ...auth, ...(init?.headers as Record<string, string> | undefined) };
+    res = await fetch(url, { cache: "no-store", ...init, headers });
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     throw new ApiError(`Could not reach the API at ${apiBase()} (${reason}).`, {
@@ -355,6 +487,62 @@ export async function fetchDatasets(init?: Pick<RequestInit, "signal">): Promise
 /** `GET /health`. */
 export async function fetchHealth(init?: Pick<RequestInit, "signal">): Promise<HealthResponse> {
   return request<HealthResponse>("/health", {
+    headers: { accept: "application/json" },
+    signal: init?.signal,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Plan-check jobs, account and billing (Phase 2)
+// ---------------------------------------------------------------------------
+
+/**
+ * `POST /plancheck/jobs` (multipart). `formData` carries `file`, `address` or `apn`, optional
+ * `project_type` and `include_summary`. The browser sets the multipart boundary itself, so no
+ * content-type header is added. Throws `ApiError` (400 unsupported_file_type, 413
+ * upload_too_large, 401 unauthorized, 402 payment_required, 422 validation_error).
+ */
+export async function createPlanCheckJob(
+  formData: FormData,
+  init?: Pick<RequestInit, "signal">,
+): Promise<JobCreated> {
+  return request<JobCreated>("/plancheck/jobs", {
+    method: "POST",
+    headers: { accept: "application/json" },
+    body: formData,
+    signal: init?.signal,
+  });
+}
+
+/** `GET /plancheck/jobs/{id}`: status, progress and (when done) the report. */
+export async function fetchJob(jobId: string, init?: Pick<RequestInit, "signal">): Promise<JobStatus> {
+  return request<JobStatus>(`/plancheck/jobs/${encodeURIComponent(jobId)}`, {
+    headers: { accept: "application/json" },
+    signal: init?.signal,
+  });
+}
+
+/** `GET /plancheck/jobs?limit=`: the current user's jobs, newest first. */
+export async function fetchJobs(
+  limit = 20,
+  init?: Pick<RequestInit, "signal">,
+): Promise<JobStatus[]> {
+  const body = await request<JobList>(`/plancheck/jobs?limit=${limit}`, {
+    headers: { accept: "application/json" },
+    signal: init?.signal,
+  });
+  return body.jobs ?? [];
+}
+
+/** `GET /me`: user id, auth/billing modes and the credit balance. */
+export async function fetchMe(init?: Pick<RequestInit, "signal">): Promise<MeResponse> {
+  return request<MeResponse>("/me", { headers: { accept: "application/json" }, signal: init?.signal });
+}
+
+/** `POST /billing/checkout`: a Stripe Checkout session (404 billing_disabled when billing is off). */
+export async function createCheckout(init?: Pick<RequestInit, "signal">): Promise<CheckoutResponse> {
+  return request<CheckoutResponse>("/billing/checkout", {
+    method: "POST",
     headers: { accept: "application/json" },
     signal: init?.signal,
   });

@@ -52,8 +52,12 @@ def _compact_item(item: Any) -> dict[str, Any]:
 
 
 def report_facts(report: FeasibilityReport) -> dict[str, Any]:
-    """The compact, citation-bearing view of the report the prompt (and tools) hand to the model."""
-    return {
+    """The compact, citation-bearing view of the report the prompt (and tools) hand to the model.
+
+    When the report carries ``findings`` (a proposal was checked) they are added as a
+    ``findings`` block so the model can explain them; it never decides them.
+    """
+    facts: dict[str, Any] = {
         "address": report.location.matched_address or report.input.address,
         "apn": report.parcel.apn,
         "lot_area_sqft": report.parcel.lot_area_sqft,
@@ -92,6 +96,22 @@ def report_facts(report: FeasibilityReport) -> dict[str, Any]:
         },
         "warnings": report.warnings,
     }
+    if report.findings:
+        facts["findings"] = [
+            {
+                "finding_id": f.finding_id,
+                "rule_id": f.rule_id,
+                "title": f.title,
+                "status": f.status,
+                "measured": f.measured,
+                "limit": f.limit,
+                "unit": f.unit,
+                "message": f.message,
+                "citation": f.citation.short(),
+            }
+            for f in report.findings
+        ]
+    return facts
 
 
 def build_user_prompt(report: FeasibilityReport) -> str:
@@ -100,6 +120,12 @@ def build_user_prompt(report: FeasibilityReport) -> str:
     return (
         "Write the summary for this feasibility pre-check report. The report JSON below is the "
         "complete set of facts you may use; the lapc tools return the same data with rule "
-        "explanations.\n\n"
-        f"```json\n{facts}\n```"
+        "explanations."
+        + (
+            " The 'findings' block lists what the rules engine decided about the proposal; "
+            "explain each finding with its citation, never re-decide it."
+            if report.findings
+            else ""
+        )
+        + f"\n\n```json\n{facts}\n```"
     )

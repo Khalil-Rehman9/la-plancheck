@@ -219,7 +219,23 @@ class TemplateSummaryWriter:
             f"({sb9.citation.short()})" + (f": {reason}." if reason else ".")
         )
         lines.append("\n".join(bullets))
+        if report.findings:
+            lines.append(self._findings(report))
         return "\n\n".join(lines)
+
+    @staticmethod
+    def _findings(report: FeasibilityReport) -> str:
+        """Findings for the checked proposal as bullets (kept inside the first section)."""
+        bullets = [
+            "Checked against the proposal "
+            f"({report.proposal.source if report.proposal else 'manual'} facts):"
+        ]
+        for finding in report.findings:
+            bullets.append(
+                f"- {finding.finding_id} {finding.title}: **{finding.status.replace('_', ' ')}** - "
+                f"{finding.message} ({finding.citation.short()})"
+            )
+        return "\n".join(bullets)
 
     def _constraints(self, report: FeasibilityReport) -> str:
         flags = _yes_flags(report)

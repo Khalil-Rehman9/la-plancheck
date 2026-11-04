@@ -1,15 +1,22 @@
 """Orchestrates one feasibility pre-check: geocode/APN -> parcel -> zoning -> flags -> envelope ->
-SB 9 / ADU -> summary.
+SB 9 / ADU -> findings (when a proposal is given) -> summary.
 
 Everything except the summary is deterministic. ``lapc_geo`` errors (``ParcelNotFound``,
-``GeocodeFailed``, ``OutsideCityOfLA``) propagate to the router, which maps them to 404s.
+``GeocodeFailed``, ``OutsideCityOfLA``) propagate to the router, which maps them to 404s. Without
+a proposal every Phase 1 value is unchanged (``proposal`` is ``None`` and ``findings`` is empty);
+with one, ``findings = lapc_rules.run_checks(...)`` decides from the versioned rule pack.
+
+:class:`ReportContext` also carries the Phase 2 collaborators (application database, storage,
+plan-check summary writer, job runner, Clerk verifier) so the API process, the inline worker
+thread and the Celery worker build them the same way.
 """
 
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
-from typing import Any
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
 
 from starlette.concurrency import run_in_threadpool
 
@@ -27,18 +34,24 @@ from lapc_geo import (
 from lapc_geo.catalog import Catalog
 from lapc_rules import (
     DEFAULT_PACK_ID,
+    Finding,
     ParsedZone,
+    Proposal,
     RulePack,
     SiteFacts,
     adu_allowances,
     build_envelope,
     load_packs,
     parse_zone_string,
+    run_checks,
     sb9_eligibility,
     sb9_summary,
 )
 
+from ..agent.plancheck_summary import PlanCheckSummaryWriter, select_plancheck_writer
 from ..agent.summary import SummaryWriter, select_summary_writer
+from ..auth import ClerkVerifier, build_clerk_verifier
+from ..db import AppDb, connect, migrate
 from ..schemas import (
     AduSection,
     DataSection,
@@ -48,6 +61,7 @@ from ..schemas import (
     Location,
     ParcelInfo,
     ParsedZoneInfo,
+    ProposalSummary,
     ReportInput,
     RulesResponse,
     Sb9Section,
@@ -55,7 +69,13 @@ from ..schemas import (
     ZoningInfo,
 )
 from ..settings import Settings
+from ..storage import StorageBackend, get_storage
 from .flags import build_flags, computed_flags, site_facts_from
+
+if TYPE_CHECKING:
+    from lapc_extract import SheetUnderstanding
+
+    from ..jobs.runner import JobRunner
 
 log = logging.getLogger(__name__)
 
@@ -89,7 +109,14 @@ def build_geocoder(settings: Settings, store: ParcelStore) -> Geocoder:
 
 @dataclass
 class ReportContext:
-    """Long-lived collaborators created once at startup and shared by every request."""
+    """Long-lived collaborators created once at startup and shared by every request.
+
+    The Phase 1 fields are always set. The Phase 2 fields (``db``, ``storage``,
+    ``plancheck_writer``, ``runner``, ``clerk_verifier``) are filled by :meth:`from_settings`;
+    tests may replace them. ``vision_backend_factory`` lets tests inject a sheet-understanding
+    backend (e.g. a ``ClaudeVisionBackend`` with a fake client); ``None`` means "resolve from the
+    settings inside ``lapc_extract``".
+    """
 
     settings: Settings
     catalog: Catalog
@@ -97,10 +124,18 @@ class ReportContext:
     geocoder: Geocoder
     pack: RulePack
     summary_writer: SummaryWriter
+    db: AppDb | None = None
+    storage: StorageBackend | None = None
+    plancheck_writer: PlanCheckSummaryWriter | None = None
+    runner: JobRunner | None = None
+    clerk_verifier: ClerkVerifier | None = None
+    vision_backend_factory: Callable[[Settings], SheetUnderstanding | None] | None = field(
+        default=None, repr=False
+    )
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> ReportContext:
-        """Build the store, geocoder, rule pack and summary writer for ``settings``."""
+    def from_settings(cls, settings: Settings, *, with_runner: bool = True) -> ReportContext:
+        """Build every collaborator for ``settings`` (and migrate the application database)."""
         settings.apply_to_environment()
         catalog = load_catalog()
         store = get_store(
@@ -112,22 +147,53 @@ class ReportContext:
         geocoder = build_geocoder(settings, store)
         pack = load_rule_pack(settings)
         writer = select_summary_writer(settings, pack)
-        log.info(
-            "report context ready: data_mode=%s geocoder=%s rules=%s@%s summary=%s",
-            store.mode,
-            geocoder.name,
-            pack.pack_id,
-            pack.version,
-            writer.name,
-        )
-        return cls(
+        db = connect(settings)
+        migrate(db)
+        storage = get_storage(settings)
+        ctx = cls(
             settings=settings,
             catalog=catalog,
             store=store,
             geocoder=geocoder,
             pack=pack,
             summary_writer=writer,
+            db=db,
+            storage=storage,
+            plancheck_writer=select_plancheck_writer(settings, pack),
+            clerk_verifier=build_clerk_verifier(settings),
         )
+        if with_runner:
+            from ..jobs.runner import select_runner
+
+            ctx.runner = select_runner(settings, ctx)
+        log.info(
+            "report context ready: data_mode=%s geocoder=%s rules=%s@%s summary=%s app_db=%s "
+            "storage=%s jobs=%s vision=%s auth=%s billing=%s",
+            store.mode,
+            geocoder.name,
+            pack.pack_id,
+            pack.version,
+            writer.name,
+            db.dialect,
+            storage.name,
+            settings.jobs_mode,
+            settings.vision_backend_resolved,
+            settings.auth_mode,
+            settings.billing_mode,
+        )
+        return ctx
+
+    def require_db(self) -> AppDb:
+        """The application database (always present after :meth:`from_settings`)."""
+        if self.db is None:
+            raise RuntimeError("ReportContext has no application database")
+        return self.db
+
+    def require_storage(self) -> StorageBackend:
+        """The storage backend (always present after :meth:`from_settings`)."""
+        if self.storage is None:
+            raise RuntimeError("ReportContext has no storage backend")
+        return self.storage
 
 
 # --------------------------------------------------------------------------- building blocks
@@ -297,8 +363,25 @@ def report_warnings(
 # --------------------------------------------------------------------------- public API
 
 
-def assemble_report(request: FeasibilityRequest, ctx: ReportContext) -> FeasibilityReport:
-    """The deterministic part of the report (everything but the summary)."""
+def findings_for(
+    ctx: ReportContext, parsed: ParsedZone, facts: SiteFacts, proposal: Proposal | None
+) -> list[Finding]:
+    """``run_checks`` for ``proposal`` (empty without one: nothing is guessed in Phase 1 reports)."""
+    if proposal is None:
+        return []
+    return run_checks(ctx.pack, parsed, facts, proposal)
+
+
+def assemble_report(
+    request: FeasibilityRequest, ctx: ReportContext, *, proposal: Proposal | None = None
+) -> FeasibilityReport:
+    """The deterministic part of the report (everything but the summary).
+
+    ``proposal`` (a full ``lapc_rules.Proposal``, e.g. from extraction) takes precedence over
+    ``request.proposal`` (hand-entered facts converted with ``Proposal.from_simple``).
+    """
+    if proposal is None and request.proposal is not None:
+        proposal = request.proposal.to_proposal()
     lookup = lookup_site(
         address=request.address,
         apn=request.apn,
@@ -328,6 +411,8 @@ def assemble_report(request: FeasibilityRequest, ctx: ReportContext) -> Feasibil
         summary=None,
         data=DataSection(mode=lookup.data_mode, vintage=lookup.data_vintage),  # type: ignore[arg-type]
         warnings=report_warnings(lookup, parsed, envelope, flags),
+        proposal=ProposalSummary.from_proposal(proposal) if proposal is not None else None,
+        findings=findings_for(ctx, parsed, facts, proposal),
     )
 
 

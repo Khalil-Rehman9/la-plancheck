@@ -1,8 +1,14 @@
-"""Pydantic models for the ``POST /feasibility`` contract (``PHASE1_CONTRACTS.md`` section 3).
+"""Pydantic models for the API contracts.
+
+``POST /feasibility`` (``PHASE1_CONTRACTS.md`` section 3, schema 1.1 with the Phase 2 proposal and
+findings) and the plan-check jobs of ``PHASE2_CONTRACTS.md`` section 6.2 (:class:`PlanCheckReport`,
+:class:`JobStatus` and their sub-models, whose shape is pinned by
+``docs/dev/fixtures/plancheck_report.sample.json``).
 
 Every key of :class:`FeasibilityReport` is always present in the JSON; ``None`` is allowed where
-the contract says so. ``EnvelopeItem`` and ``Citation`` are the ``lapc_rules`` models themselves so
-the API never drifts from the rules engine.
+the contract says so. ``EnvelopeItem``, ``Citation``, ``ProposalFact`` and ``Finding`` are the
+``lapc_rules`` models themselves so the API never drifts from the rules engine. Every report is a
+pre-check, not an approval.
 """
 
 from __future__ import annotations
@@ -13,10 +19,27 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from lapc_rules import Citation, EnvelopeItem
+from lapc_corrections import Correction
+from lapc_rules import (
+    Citation,
+    EnvelopeItem,
+    FactStatus,
+    Finding,
+    FindingStatus,
+    ProjectType,
+    Proposal,
+    ProposalFact,
+)
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
+PLANCHECK_SCHEMA_VERSION = "2.0"
 REPORT_KIND = "pre_check"
+PLANCHECK_DISCLAIMER = (
+    "Pre-check, not approval. Facts were extracted from the uploaded drawings by software and may "
+    "be wrong or incomplete; zoning and hazard data come from public GIS layers and may be out of "
+    "date. Final determinations are made by LADBS and Los Angeles City Planning. Nothing here is a "
+    "permit, a clearance or a compliance finding."
+)
 DISCLAIMER = (
     "Pre-check, not approval. Zoning and hazard data come from public GIS layers and may be out "
     "of date or generalized. Verify with LADBS and Los Angeles City Planning (ZIMAS) before "
@@ -28,13 +51,56 @@ Severity = Literal["info", "caution", "blocker"]
 Sb9Eligibility = Literal["likely", "conditional", "unlikely", "not_applicable"]
 SummaryBackend = Literal["claude_agent_sdk", "template"]
 ErrorCode = Literal["parcel_not_found", "geocode_failed", "outside_city_of_la"]
+JobState = Literal["queued", "running", "done", "failed"]
+JobStep = Literal[
+    "queued",
+    "ingest",
+    "classify",
+    "extract",
+    "feasibility",
+    "checks",
+    "markups",
+    "summary",
+    "render",
+    "done",
+    "failed",
+]
+JobErrorCode = Literal[
+    "parcel_not_found",
+    "geocode_failed",
+    "outside_city_of_la",
+    "extraction_failed",
+    "internal_error",
+]
+SheetKind = Literal[
+    "site_plan", "floor_plan", "elevation", "section", "title", "area_table", "other"
+]
+CoordSpace = Literal["pdf_points", "raster_px"]
+MarkupStatus = Literal["pass", "fail", "needs_info", "not_applicable", "fact"]
 
 
 # --------------------------------------------------------------------------- request
 
 
+class ProposalInput(BaseModel):
+    """Hand-entered proposal facts for ``POST /feasibility`` (converted with ``Proposal.from_simple``).
+
+    ``facts`` maps a fact key to a plain value (``{"proposed_height_ft": 34.5}``) or to a spec
+    ``{"value", "unit", "confidence", "status", "note"}``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_type: ProjectType | None = None
+    facts: dict[str, Any] = Field(default_factory=dict)
+
+    def to_proposal(self) -> Proposal:
+        """The ``lapc_rules.Proposal`` (``source="manual"``) for these facts."""
+        return Proposal.from_simple(self.facts, project_type=self.project_type)
+
+
 class FeasibilityRequest(BaseModel):
-    """Body of ``POST /feasibility``: an address or an APN (exactly one)."""
+    """Body of ``POST /feasibility``: an address or an APN (exactly one), optionally a proposal."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -47,8 +113,8 @@ class FeasibilityRequest(BaseModel):
         max_length=20,
     )
     include_summary: bool = Field(True, description="Write the plain-English summary section.")
-    proposal: dict[str, Any] | None = Field(
-        None, description="Phase 2 proposal facts (ignored in Phase 1)."
+    proposal: ProposalInput | None = Field(
+        None, description="Proposal facts to check against the zoning rules (schema 1.1)."
     )
 
     @model_validator(mode="after")
@@ -208,6 +274,44 @@ class DataSection(BaseModel):
     vintage: dict[str, str | None] = Field(default_factory=dict)
 
 
+class FactSummary(BaseModel):
+    """The compact view of one proposal fact carried by ``FeasibilityReport.proposal``."""
+
+    value: float | int | str | bool | dict[str, float] | None = None
+    unit: str | None = None
+    confidence: float = Field(ge=0, le=1)
+    status: FactStatus = "ok"
+
+
+class ProposalSummary(BaseModel):
+    """``FeasibilityReport.proposal``: the proposal the findings were decided from.
+
+    The sample fixture (and therefore the web client) carries the facts in this compact form; the
+    full :class:`~lapc_rules.ProposalFact` rows with sources live in ``PlanCheckReport.facts``.
+    """
+
+    project_type: ProjectType | None = None
+    source: Literal["manual", "extraction"] = "manual"
+    facts: dict[str, FactSummary] = Field(default_factory=dict)
+
+    @classmethod
+    def from_proposal(cls, proposal: Proposal) -> ProposalSummary:
+        """Compact ``proposal`` (every fact, in proposal order)."""
+        return cls(
+            project_type=proposal.project_type,
+            source=proposal.source,
+            facts={
+                key: FactSummary(
+                    value=fact.value,
+                    unit=fact.unit,
+                    confidence=fact.confidence,
+                    status=fact.status,
+                )
+                for key, fact in proposal.facts.items()
+            },
+        )
+
+
 class FeasibilityReport(BaseModel):
     """The full ``POST /feasibility`` response."""
 
@@ -227,6 +331,8 @@ class FeasibilityReport(BaseModel):
     summary: SummarySection | None = None
     data: DataSection
     warnings: list[str] = Field(default_factory=list)
+    proposal: ProposalSummary | None = None
+    findings: list[Finding] = Field(default_factory=list)
 
     def flag(self, key: str) -> Flag | None:
         """Return the flag with ``key`` or ``None``."""
@@ -259,6 +365,12 @@ class HealthResponse(BaseModel):
     data_mode: Literal["postgis", "fixtures"]
     rules_version: str
     summary_backend: SummaryBackend
+    jobs_mode: Literal["inline", "celery"]
+    app_db: Literal["postgres", "sqlite"]
+    storage: Literal["local", "s3"]
+    vision_backend: Literal["claude", "deterministic"]
+    auth_mode: Literal["none", "clerk"]
+    billing_mode: Literal["off", "stripe"]
 
 
 class ParsedZoneInfo(BaseModel):
@@ -295,3 +407,206 @@ class DatasetsResponse(BaseModel):
     data_mode: Literal["postgis", "fixtures"]
     loaded: list[str] = Field(description="Dataset keys the current store can answer for.")
     datasets: list[dict[str, Any]]
+
+
+# --------------------------------------------------------------------------- plan-check jobs
+
+
+class PlanCheckInput(BaseModel):
+    """Echo of the upload form."""
+
+    filename: str
+    content_type: str
+    size_bytes: int
+    address: str | None = None
+    apn: str | None = None
+    project_type: ProjectType | None = None
+
+
+class SourceInfo(BaseModel):
+    """The uploaded drawing set."""
+
+    format: Literal["pdf", "dxf"]
+    page_count: int
+    file_url: str
+    sha256: str
+
+
+class SheetInfo(BaseModel):
+    """One sheet of the drawing set with its classification and raster links."""
+
+    page_index: int
+    sheet_number: str | None = None
+    title: str | None = None
+    kind: SheetKind
+    width: float
+    height: float
+    coord_space: CoordSpace
+    thumbnail_url: str
+    raster_url: str
+    classification_confidence: float
+    classification_method: Literal["heuristic", "vision"]
+
+
+class Markup(BaseModel):
+    """A rectangle or closed polyline drawn over a sheet (``coords`` in the sheet's coord space)."""
+
+    id: str
+    page_index: int
+    kind: Literal["bbox", "polyline"]
+    coords: list[float] | list[list[float]]
+    coord_space: CoordSpace
+    color: str
+    label: str = Field(max_length=120)
+    finding_id: str | None = None
+    fact_key: str | None = None
+    status: MarkupStatus
+
+
+class ReportStats(BaseModel):
+    """Counts for the report header."""
+
+    findings: dict[FindingStatus, int]
+    facts: dict[FactStatus, int]
+    sheets_by_kind: dict[str, int]
+
+
+class ExtractionInfo(BaseModel):
+    """How the facts were extracted."""
+
+    backend: str
+    vision_model: str | None = None
+    confidence_thresholds: dict[str, float]
+    pipeline_version: str
+    warnings: list[str] = Field(default_factory=list)
+
+
+class UsageInfo(BaseModel):
+    """LLM usage of the job (vision + summary); zero when no model was called."""
+
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+    model: str | None = None
+
+
+class PlanCheckReport(BaseModel):
+    """The plan pre-check report (schema 2.0), the exact shape of the sample fixture."""
+
+    job_id: str
+    schema_version: str = PLANCHECK_SCHEMA_VERSION
+    kind: Literal["pre_check"] = REPORT_KIND
+    disclaimer: str = PLANCHECK_DISCLAIMER
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    input: PlanCheckInput
+    source: SourceInfo
+    feasibility: FeasibilityReport
+    sheets: list[SheetInfo]
+    facts: list[ProposalFact]
+    findings: list[Finding]
+    markups: list[Markup]
+    commonly_cited: list[Correction]
+    summary: SummarySection | None = None
+    stats: ReportStats
+    extraction: ExtractionInfo
+    usage: UsageInfo
+    links: dict[str, str] = Field(description="json, pdf and file URLs of the report artefacts.")
+    warnings: list[str] = Field(default_factory=list)
+
+    def finding(self, finding_id: str) -> Finding | None:
+        """Return the finding with ``finding_id`` or ``None``."""
+        for finding in self.findings:
+            if finding.finding_id == finding_id:
+                return finding
+        return None
+
+    def fact(self, key: str) -> ProposalFact | None:
+        """Return the fact with ``key`` or ``None``."""
+        for fact in self.facts:
+            if fact.key == key:
+                return fact
+        return None
+
+
+class JobProgress(BaseModel):
+    """Where the pipeline is."""
+
+    step: JobStep
+    pct: int = Field(ge=0, le=100)
+    message: str = ""
+
+
+class JobError(BaseModel):
+    """Why a job failed."""
+
+    code: JobErrorCode
+    message: str
+
+
+class JobStatus(BaseModel):
+    """``GET /plancheck/jobs/{id}``."""
+
+    job_id: str
+    status: JobState
+    created_at: datetime
+    updated_at: datetime
+    progress: JobProgress
+    input: PlanCheckInput
+    error: JobError | None = None
+    report: PlanCheckReport | None = None
+    links: dict[str, str] = Field(description="self, json, pdf and file URLs.")
+
+
+class JobCreated(BaseModel):
+    """``POST /plancheck/jobs`` (202)."""
+
+    job_id: str
+    status: JobState = "queued"
+    links: dict[str, str]
+
+
+class JobList(BaseModel):
+    """``GET /plancheck/jobs``."""
+
+    jobs: list[JobStatus]
+
+
+class PlanCheckErrorDetail(BaseModel):
+    """``detail`` of a plan-check error response."""
+
+    code: str
+    message: str
+
+
+class PlanCheckErrorResponse(BaseModel):
+    """Body of a plan-check error response."""
+
+    detail: PlanCheckErrorDetail
+
+
+# --------------------------------------------------------------------------- account + billing
+
+
+class MeResponse(BaseModel):
+    """``GET /me``."""
+
+    user_id: str
+    email: str | None = None
+    auth_mode: Literal["none", "clerk"]
+    billing_mode: Literal["off", "stripe"]
+    credits: int | None = None
+
+
+class CheckoutResponse(BaseModel):
+    """``POST /billing/checkout``."""
+
+    checkout_url: str
+    session_id: str
+
+
+class WebhookResponse(BaseModel):
+    """``POST /billing/webhook``."""
+
+    received: bool = True
+    duplicate: bool = False
+    credits_granted: int = 0

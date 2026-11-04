@@ -1,6 +1,7 @@
 "use client";
 
-import { Download, Printer } from "lucide-react";
+import Link from "next/link";
+import { Download, FileText, Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { FeasibilityReport } from "@/lib/api";
@@ -19,13 +20,31 @@ export function downloadJson(report: FeasibilityReport): void {
   URL.revokeObjectURL(url);
 }
 
-/** "Download JSON" and "Print" buttons. */
+/** `/report/print?apn=|address=` for the report's input (APN preferred when the input had one). */
+export function printViewHref(report: Pick<FeasibilityReport, "input" | "parcel">): string {
+  const params = new URLSearchParams(
+    report.input.apn
+      ? { apn: report.input.apn }
+      : report.input.address
+        ? { address: report.input.address }
+        : { apn: report.parcel.apn },
+  );
+  return `/report/print?${params.toString()}`;
+}
+
+/** "Download JSON", "Print view" and "Print" buttons. */
 export function ReportActions({ report }: { report: FeasibilityReport }) {
   return (
     <div className="print-hidden flex flex-wrap gap-2">
       <Button type="button" variant="outline" size="sm" onClick={() => downloadJson(report)}>
         <Download aria-hidden="true" />
         Download JSON
+      </Button>
+      <Button variant="outline" size="sm" asChild>
+        <Link href={printViewHref(report)} data-print-view>
+          <FileText aria-hidden="true" />
+          Print view
+        </Link>
       </Button>
       <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
         <Printer aria-hidden="true" />

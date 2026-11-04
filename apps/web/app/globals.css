@@ -176,7 +176,16 @@
   @apply border-b px-2 py-1 align-top;
 }
 
+/* The print view (/report/print) hides the site chrome on screen too. */
+body.print-view [data-site-header],
+body.print-view [data-site-footer] {
+  display: none;
+}
+
 @media print {
+  @page {
+    margin: 14mm;
+  }
   .print-hidden {
     display: none !important;
   }
@@ -186,5 +195,31 @@
   }
   a[href]::after {
     content: "";
+  }
+  /* Keep each card, table row and alert on one page; start big sections on a new page. */
+  .print-break-before {
+    break-before: page;
+  }
+  .print-avoid-break,
+  [data-slot="card"],
+  [data-slot="alert"],
+  tr,
+  li {
+    break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  [data-slot="card"] {
+    box-shadow: none;
+    border-color: #999;
+  }
+  /* Sheet viewer: print the visible sheet only, at page width, without scroll clipping. */
+  [data-sheet-stage] {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  details[data-site-feasibility]:not([open]) {
+    display: none;
   }
 }
