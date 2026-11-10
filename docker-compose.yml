@@ -11,6 +11,9 @@ name: la-plancheck
 services:
   db:
     build: ./infra/db
+    # The postgis/postgis Debian images are published for amd64 only. On Apple Silicon, Docker
+    # Desktop runs this service under emulation (Rosetta / QEMU); it is slower but works.
+    platform: linux/amd64
     container_name: lapc-db
     environment:
       POSTGRES_USER: lapc
