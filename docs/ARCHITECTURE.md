@@ -639,7 +639,7 @@ committed.
 
 * **Python**: `uv sync` (from `uv.lock`, which the integrator updates once with `uv lock` after new
   workspace members land), `ruff check .`, `ruff format --check .`, `pytest -q` with
-  `LAPC_DATA_MODE=fixtures`, a `postgis/postgis:16-3.4` service container (so the `postgis`-marked
+  `LAPC_DATA_MODE=fixtures`, a `postgis/postgis:16-3.5` service container (so the `postgis`-marked
   GIS and app-DB tests run) and a `redis:7-alpine` service container with a `redis-cli ping` health
   check and `REDIS_URL=redis://localhost:6379/0` (so the `redis`-marked Celery test runs; it skips
   cleanly when Redis is absent). `live` tests stay skipped.
