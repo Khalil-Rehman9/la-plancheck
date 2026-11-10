@@ -77,7 +77,7 @@ Open <http://localhost:3000> and type an address, or click one of the three exam
 <http://localhost:3000/plancheck> uploads a drawing set. <http://localhost:3000/datasets> lists the
 GIS layers the report reads. The API is on <http://localhost:8000> (`/docs` for the OpenAPI UI).
 
-`make dev` installs Python and web dependencies, starts Postgres/PostGIS/pgvector and Redis in
+`make dev` installs Python and web dependencies, starts Postgres/PostGIS and Redis in
 Docker, creates the `geo.*` schema, and runs the API (with reload) and the Next.js dev server on the
 host. Ctrl-C stops both. Jobs run inline inside the API process unless `.env` says
 `LAPC_JOBS_MODE=celery`, in which case `make worker` runs them (see below).
@@ -222,7 +222,7 @@ packages/extract/      lapc_extract: PDF/DXF ingestion, sheet classification, fa
                        synthetic set generator, benchmark harness
 packages/corrections/  lapc_corrections: curated cited corrections table, "commonly cited" selector, training scaffold
 benchmarks/            README + gitignored synthetic/, real/, reports/
-infra/db/              Postgres 16 + PostGIS 3.4 + pgvector image for docker compose
+infra/db/              database init SQL for docker compose, plus an optional pgvector image (make db-image, Phase 4)
 scripts/dev.sh         runs API + web together (used by make dev / make dev-lite)
 docs/                  ARCHITECTURE, ROADMAP, EXTRACTION, VERIFICATION, DATA_SOURCES, RULES_AUTHORING, dev/ contracts
 ```

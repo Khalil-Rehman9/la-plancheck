@@ -280,8 +280,9 @@ geo.load_progress    dataset_key, next_offset, source_url, started_at, updated_a
 ```
 
 Geometries are stored in EPSG:4326. Lot area derived from geometry is computed in **EPSG:2229**
-(NAD83 / California zone 5, US survey feet) with pyproj, never in degrees. `infra/db/Dockerfile`
-builds Postgres 16 + PostGIS 3.4 + pgvector for `docker compose`.
+(NAD83 / California zone 5, US survey feet) with pyproj, never in degrees. `docker compose` runs the stock
+`postgis/postgis:16-3.5` image; `infra/db/Dockerfile`
+builds the pgvector-enabled variant for Phase 4 (`make db-image`).
 
 ### Stores and fixture mode
 
@@ -589,7 +590,7 @@ repo root.
 
 Three ways to run it:
 
-* `make dev` - Postgres/PostGIS/pgvector and Redis in Docker (`docker compose up -d db redis`,
+* `make dev` - Postgres/PostGIS and Redis in Docker (`docker compose up -d db redis`,
   then `python -m lapc_geo.schema`), API with reload on :8000 and Next.js dev server on :3000 on the
   host (`scripts/dev.sh`, which prints the `/plancheck` URL). Add `make seed` to fill PostGIS; until
   then `auto` falls back to fixtures. Jobs run inline unless `.env` sets `LAPC_JOBS_MODE=celery`,

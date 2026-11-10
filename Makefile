@@ -30,12 +30,16 @@ setup: ## Install Python (uv) and web (pnpm) dependencies
 	cd $(WEB_DIR) && ($(PNPM) install --frozen-lockfile || $(PNPM) install)
 
 .PHONY: infra
-infra: ## Start Postgres/PostGIS/pgvector + Redis in Docker and wait until healthy
-	docker compose up -d --build db redis
+infra: ## Start Postgres/PostGIS + Redis in Docker and wait until healthy
+	docker compose up -d db redis
 	@echo "waiting for database..."; \
 	for i in $$(seq 1 40); do docker compose exec -T db pg_isready -U lapc -d lapc >/dev/null 2>&1 && break; sleep 1; done
 	@docker compose exec -T db pg_isready -U lapc -d lapc >/dev/null 2>&1 || { echo "database did not become ready; see 'docker compose logs db'"; exit 1; }
 	$(PY) -m lapc_geo.schema
+
+.PHONY: db-image
+db-image: ## Build the pgvector-enabled database image (needed from Phase 4); then set LAPC_DB_IMAGE=la-plancheck-db in .env
+	docker build --platform linux/amd64 -t la-plancheck-db ./infra/db
 
 .PHONY: dev
 dev: setup infra ## Start everything: infra + API with reload + Next.js dev server (jobs inline unless .env says celery)

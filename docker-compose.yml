@@ -10,7 +10,9 @@ name: la-plancheck
 
 services:
   db:
-    build: ./infra/db
+    # The stock PostGIS image: nothing to build. pgvector is only needed from Phase 4; to get it,
+    # set LAPC_DB_IMAGE=la-plancheck-db and build infra/db/Dockerfile (`make db-image`).
+    image: ${LAPC_DB_IMAGE:-postgis/postgis:16-3.5}
     # The postgis/postgis Debian images are published for amd64 only. On Apple Silicon, Docker
     # Desktop runs this service under emulation (Rosetta / QEMU); it is slower but works.
     platform: linux/amd64
@@ -25,6 +27,7 @@ services:
       - "${LAPC_DB_PORT:-5433}:5432"
     volumes:
       - lapc-pgdata:/var/lib/postgresql/data
+      - ./infra/db/init.sql:/docker-entrypoint-initdb.d/10-extensions.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U lapc -d lapc"]
       interval: 5s

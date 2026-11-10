@@ -1,4 +1,6 @@
-# PostGIS 16 + pgvector for local development.
+# PostGIS 16 + pgvector. Not built by default: docker-compose.yml runs the stock
+# postgis/postgis:16-3.5 image, which covers Phases 1 and 2. Build this image with `make db-image`
+# and set LAPC_DB_IMAGE=la-plancheck-db when pgvector is needed (Phase 4 "ask the code").
 #
 # postgis/postgis:16-3.5 is built on Debian bookworm. The older 16-3.4 tag is bullseye-based and
 # the PostgreSQL apt repository no longer publishes bullseye packages, so apt-get update fails
