@@ -9,7 +9,30 @@ from lapc_geo import Dataset, apn_to_ain, normalize_apn
 from lapc_geo.apn import is_apn_like
 from lapc_geo.catalog import Catalog
 from lapc_geo.geometry import build_parcel, build_zoning_hit, unproject_2229
-from lapc_geo.schema import dataset_table_sql, main, schema_sql
+from lapc_geo.schema import connection_hint, dataset_table_sql, main, schema_sql
+
+
+def test_connection_hint_names_a_foreign_postgres_on_the_port() -> None:
+    hint = connection_hint(
+        "postgresql://lapc:secret@localhost:5432/lapc",
+        RuntimeError('connection failed: FATAL:  role "lapc" does not exist'),
+    )
+    assert "secret" not in hint
+    assert "no 'lapc' role" in hint
+    assert "LAPC_DB_PORT=5433" in hint
+
+
+def test_connection_hint_for_nothing_listening() -> None:
+    hint = connection_hint(
+        "postgresql://lapc:lapc@localhost:5432/lapc", RuntimeError("connection refused")
+    )
+    assert "make infra" in hint
+
+
+def test_schema_cli_reports_a_connection_failure_without_a_traceback(capsys) -> None:  # type: ignore[no-untyped-def]
+    code = main(["--database-url", "postgresql://lapc:lapc@127.0.0.1:1/lapc"])
+    assert code == 2
+    assert "Could not connect" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

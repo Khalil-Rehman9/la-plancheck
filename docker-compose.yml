@@ -17,7 +17,9 @@ services:
       POSTGRES_PASSWORD: lapc
       POSTGRES_DB: lapc
     ports:
-      - "5432:5432"
+      # LAPC_DB_PORT lets the Docker database coexist with a Postgres already on 5432
+      # (Homebrew, Postgres.app); set the same port in DATABASE_URL.
+      - "${LAPC_DB_PORT:-5432}:5432"
     volumes:
       - lapc-pgdata:/var/lib/postgresql/data
     healthcheck:

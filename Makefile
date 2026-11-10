@@ -34,6 +34,7 @@ infra: ## Start Postgres/PostGIS/pgvector + Redis in Docker and wait until healt
 	docker compose up -d --build db redis
 	@echo "waiting for database..."; \
 	for i in $$(seq 1 40); do docker compose exec -T db pg_isready -U lapc -d lapc >/dev/null 2>&1 && break; sleep 1; done
+	@docker compose exec -T db pg_isready -U lapc -d lapc >/dev/null 2>&1 || { echo "database did not become ready; see 'docker compose logs db'"; exit 1; }
 	$(PY) -m lapc_geo.schema
 
 .PHONY: dev
@@ -74,8 +75,7 @@ e2e: ## Browser end-to-end check of /plancheck (Playwright); needs the API (:800
 	node apps/web/e2e/plancheck.e2e.mjs
 
 .PHONY: seed
-seed: ## Download GeoHub/County layers listed in packages/geo/lapc_geo/datasets.yaml and load into PostGIS
-	$(PY) -m lapc_geo.schema
+seed: infra ## Start the database, then download the GeoHub/County layers (datasets.yaml) and load them into PostGIS
 	$(PY) -m lapc_geo.load --all
 
 .PHONY: record-fixtures

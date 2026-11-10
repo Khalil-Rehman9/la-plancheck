@@ -109,6 +109,26 @@ CREATE TABLE IF NOT EXISTS {s}.load_progress (
     return "\n\n".join(parts) + "\n"
 
 
+def connection_hint(url: str, exc: Exception) -> str:
+    """Plain-English explanation of a failed connection to ``url`` (password redacted)."""
+    text = str(exc).lower()
+    where = redact_url(url)
+    if "role" in text and "does not exist" in text:
+        return (
+            f"Could not connect to {where}: a Postgres server answered, but it has no 'lapc' role, "
+            "so it is not the Docker database from docker-compose.yml. Another Postgres (Homebrew, "
+            "Postgres.app) is probably using port 5432. Either stop it and run `make infra`, or "
+            "start the Docker database on another port with `LAPC_DB_PORT=5433 make infra` and "
+            "put that port in DATABASE_URL."
+        )
+    if "refused" in text or "failed" in text or "could not connect" in text:
+        return (
+            f"Could not connect to {where}: nothing answered. Start the database with "
+            "`make infra` (Docker) first, or point DATABASE_URL at a running PostGIS."
+        )
+    return f"Could not connect to {where}: {exc}"
+
+
 def apply_schema(
     url: str | None = None, catalog: Catalog | None = None, schema: str = DEFAULT_SCHEMA
 ) -> None:
@@ -140,7 +160,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(schema_sql(catalog, args.schema))
         return 0
     url = args.database_url or database_url()
-    apply_schema(url, catalog, args.schema)
+    try:
+        apply_schema(url, catalog, args.schema)
+    except psycopg.OperationalError as exc:
+        print(connection_hint(url, exc), file=sys.stderr)
+        return 2
     print(
         f"schema {args.schema!r} ready ({len(catalog.loadable)} dataset tables) at {redact_url(url)}"
     )

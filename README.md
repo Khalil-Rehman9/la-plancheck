@@ -331,6 +331,11 @@ table carry the same `needs_verification` status.
   `http://localhost:<port>` to `LAPC_CORS_ORIGINS` so the API accepts the browser origin. For the
   database and Redis, stop whatever holds the port or edit the `ports:` mapping in
   `docker-compose.yml` (and `DATABASE_URL` / `REDIS_URL`).
+* **`make seed` says `role "lapc" does not exist`.** A Postgres that is not the Docker one is
+  answering on port 5432 (Homebrew or Postgres.app, for example). Stop it, or run the Docker
+  database on another host port with `LAPC_DB_PORT=5433 make seed` and put that port in
+  `DATABASE_URL`. `make seed` starts the Docker database itself, so it no longer needs
+  `make dev` to have run first.
 * **`docker compose` fails / "Cannot connect to the Docker daemon".** Start Docker Desktop (or the
   daemon) and re-run `make dev`, or use `make dev-lite`, which needs no Docker.
 * **`make infra` hangs on "waiting for database..."** The first run builds the PostGIS image; give it
