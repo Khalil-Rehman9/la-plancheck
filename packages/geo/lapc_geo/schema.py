@@ -20,7 +20,7 @@ from psycopg import conninfo, sql
 from .catalog import Catalog, load_catalog
 
 DEFAULT_SCHEMA = "geo"
-DEFAULT_DATABASE_URL = "postgresql://lapc:lapc@localhost:5432/lapc"
+DEFAULT_DATABASE_URL = "postgresql://lapc:lapc@localhost:5433/lapc"
 
 
 def database_url() -> str:
@@ -117,7 +117,7 @@ def connection_hint(url: str, exc: Exception) -> str:
         return (
             f"Could not connect to {where}: a Postgres server answered, but it has no 'lapc' role, "
             "so it is not the Docker database from docker-compose.yml. Another Postgres (Homebrew, "
-            "Postgres.app) is probably using port 5432. Either stop it and run `make infra`, or "
+            "Postgres.app) is probably answering on that port. Either stop it and run `make infra`, or "
             "start the Docker database on another port with `LAPC_DB_PORT=5433 make infra` and "
             "put that port in DATABASE_URL."
         )

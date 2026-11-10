@@ -257,7 +257,8 @@ blank in the example. The Phase 2 variables are pinned in `docs/dev/PHASE2_CONTR
 
 | variable | default | meaning |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://lapc:lapc@localhost:5432/lapc` | PostGIS (`geo.*`) and, with `LAPC_APP_DB=postgres`/`auto`, the application tables (`app.*`) |
+| `LAPC_DB_PORT` | `5433` | Host port of the Docker database (`docker-compose.yml`); 5433 so a Homebrew / Postgres.app server on 5432 never clashes |
+| `DATABASE_URL` | `postgresql://lapc:lapc@localhost:5433/lapc` | PostGIS (`geo.*`) and, with `LAPC_APP_DB=postgres`/`auto`, the application tables (`app.*`); must use `LAPC_DB_PORT` |
 | `LAPC_DATA_MODE` | `auto` | `auto` (PostGIS if seeded, else fixtures) / `postgis` / `fixtures` |
 | `LAPC_FIXTURES_DIR` | `packages/geo/fixtures` | recorded GeoJSON; relative paths resolve from the repo root |
 | `LAPC_GEOCODER` | `census` | `census` (falls back to `nominatim`) / `nominatim` / `fixture` |
@@ -331,10 +332,10 @@ table carry the same `needs_verification` status.
   `http://localhost:<port>` to `LAPC_CORS_ORIGINS` so the API accepts the browser origin. For the
   database and Redis, stop whatever holds the port or edit the `ports:` mapping in
   `docker-compose.yml` (and `DATABASE_URL` / `REDIS_URL`).
-* **`make seed` says `role "lapc" does not exist`.** A Postgres that is not the Docker one is
-  answering on port 5432 (Homebrew or Postgres.app, for example). Stop it, or run the Docker
-  database on another host port with `LAPC_DB_PORT=5433 make seed` and put that port in
-  `DATABASE_URL`. `make seed` starts the Docker database itself, so it no longer needs
+* **`make seed` says `role "lapc" does not exist`.** `DATABASE_URL` points at a Postgres that is
+  not the Docker one (a Homebrew or Postgres.app server on 5432, for example). The Docker
+  database is published on `LAPC_DB_PORT` (5433 by default); make sure `DATABASE_URL` in `.env`
+  uses that port. `make seed` starts the Docker database itself, so it no longer needs
   `make dev` to have run first.
 * **`docker compose` fails / "Cannot connect to the Docker daemon".** Start Docker Desktop (or the
   daemon) and re-run `make dev`, or use `make dev-lite`, which needs no Docker.

@@ -48,7 +48,7 @@ def test_defaults_match_contract(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.data_mode == "auto"
     assert settings.geocoder == "census"
     assert settings.summary_model == "claude-opus-5-5"
-    assert settings.database_url == "postgresql://lapc:lapc@localhost:5432/lapc"
+    assert settings.database_url == "postgresql://lapc:lapc@localhost:5433/lapc"
     assert settings.cors_origins == ["http://localhost:3000"]
 
 

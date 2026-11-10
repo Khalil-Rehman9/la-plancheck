@@ -29,7 +29,7 @@ BillingMode = Literal["off", "stripe"]
 
 DEFAULT_SUMMARY_MODEL = "claude-opus-5-5"
 DEFAULT_VISION_MODEL = "claude-sonnet-5-5"
-DEFAULT_DATABASE_URL = "postgresql://lapc:lapc@localhost:5432/lapc"
+DEFAULT_DATABASE_URL = "postgresql://lapc:lapc@localhost:5433/lapc"
 DEFAULT_REDIS_URL = "redis://localhost:6379/0"
 DEFAULT_FIXTURES_DIR = "packages/geo/fixtures"
 DEFAULT_RULES_DIR = "packages/rules/la_city"
