@@ -50,7 +50,9 @@ FlagStatus = Literal["yes", "no", "unknown"]
 Severity = Literal["info", "caution", "blocker"]
 Sb9Eligibility = Literal["likely", "conditional", "unlikely", "not_applicable"]
 SummaryBackend = Literal["claude_agent_sdk", "template"]
-ErrorCode = Literal["parcel_not_found", "geocode_failed", "outside_city_of_la"]
+ErrorCode = Literal[
+    "parcel_not_found", "geocode_failed", "outside_city_of_la", "outside_fixture_coverage"
+]
 JobState = Literal["queued", "running", "done", "failed"]
 JobStep = Literal[
     "queued",
@@ -69,6 +71,7 @@ JobErrorCode = Literal[
     "parcel_not_found",
     "geocode_failed",
     "outside_city_of_la",
+    "outside_fixture_coverage",
     "extraction_failed",
     "internal_error",
 ]

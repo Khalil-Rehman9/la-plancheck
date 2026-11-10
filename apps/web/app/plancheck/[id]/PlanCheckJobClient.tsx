@@ -23,6 +23,8 @@ const JOB_ERROR_HINTS: Record<string, string> = {
   geocode_failed: 'Add the city and ZIP, e.g. "605 S Irving Blvd, Los Angeles, CA 90005".',
   outside_city_of_la:
     "This tool covers the City of Los Angeles only; county areas and other cities use different codes.",
+  outside_fixture_coverage:
+    "The API is running on the offline fixtures, which only know the three sample sites. Run `make seed` to load the real GeoHub and County layers, then start the API with LAPC_DATA_MODE=postgis.",
   extraction_failed:
     "The drawing set could not be read. Vector PDFs exported from CAD work best; scanned sets need the vision backend.",
   internal_error: "Something went wrong in the pipeline. The job id below helps when reporting it.",

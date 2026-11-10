@@ -461,6 +461,9 @@ def test_map_error_codes() -> None:
     assert map_error(ParcelNotFound("x"))[0] == "parcel_not_found"
     assert map_error(GeocodeFailed("x"))[0] == "geocode_failed"
     assert map_error(OutsideCityOfLA("x"))[0] == "outside_city_of_la"
+    from lapc_geo import OutsideFixtureCoverage
+
+    assert map_error(OutsideFixtureCoverage("x"))[0] == "outside_fixture_coverage"
     assert map_error(ExtractionError("x"))[0] == "extraction_failed"
     assert map_error(UnsupportedFormat("x"))[0] == "extraction_failed"
     assert map_error(KeyError("x")) == ("internal_error", "KeyError: 'x'")

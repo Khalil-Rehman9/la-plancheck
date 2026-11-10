@@ -9,6 +9,7 @@ const TITLES: Record<string, string> = {
   parcel_not_found: "No parcel found",
   geocode_failed: "Address not found",
   outside_city_of_la: "Outside the City of Los Angeles",
+  outside_fixture_coverage: "Not covered by the offline sample data",
   validation_error: "Invalid request",
   network_error: "API unreachable",
 };
@@ -18,6 +19,8 @@ const HINTS: Record<string, string> = {
   geocode_failed: "Add the city and ZIP, e.g. \"605 S Irving Blvd, Los Angeles, CA 90005\".",
   outside_city_of_la:
     "This tool covers the City of Los Angeles only; county areas and other cities use different codes.",
+  outside_fixture_coverage:
+    "The API is running on the offline fixtures, which only know the three sample sites. Run `make seed` to load the real GeoHub and County layers, then start the API with LAPC_DATA_MODE=postgis.",
   network_error: networkErrorHint(),
 };
 

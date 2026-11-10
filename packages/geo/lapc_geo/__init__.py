@@ -36,6 +36,7 @@ _EXPORTS: dict[str, str] = {
     "GeocodeResult": ".models",
     "LapcGeoError": ".models",
     "OutsideCityOfLA": ".models",
+    "OutsideFixtureCoverage": ".models",
     "OverlayHit": ".models",
     "Parcel": ".models",
     "ParcelNotFound": ".models",

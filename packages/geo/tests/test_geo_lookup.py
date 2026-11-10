@@ -98,6 +98,20 @@ def test_lookup_outside_city(store: GeoJsonStore) -> None:
         )
 
 
+def test_lookup_outside_hand_built_boundary_names_the_fixture_coverage(store: GeoJsonStore) -> None:
+    """Pacific Palisades is inside the City, but outside the hand-built fixture boundary."""
+    from lapc_geo import OutsideFixtureCoverage
+
+    with pytest.raises(OutsideFixtureCoverage) as excinfo:
+        lookup_site(
+            address="1341 Charmel Pl, Los Angeles, CA 90272",
+            store=store,
+            geocoder=StubGeocoder(-118.55104, 34.06217),
+        )
+    assert "offline fixture data" in str(excinfo.value)
+    assert "make seed" in str(excinfo.value)
+
+
 def test_lookup_geocode_failed(store: GeoJsonStore, fixture_geocoder: FixtureGeocoder) -> None:
     with pytest.raises(GeocodeFailed):
         lookup_site(address="1 Nowhere Rd, Los Angeles, CA", store=store, geocoder=fixture_geocoder)

@@ -93,7 +93,8 @@ offline fixture data, which **only knows three sample addresses**:
 
 Any other address is still sent to the live geocoder (Census, then Nominatim, per `LAPC_GEOCODER`):
 when it resolves, the fixture store has no parcel for it and the API returns 404 `parcel_not_found`
-(or `outside_city_of_la` for points outside the City); when the geocoder is unreachable, or with
+(or `outside_fixture_coverage` for points outside the hand-built fixture boundary, which says
+nothing about the real City limits); when the geocoder is unreachable, or with
 `LAPC_GEOCODER=fixture`, it returns 404 `geocode_failed` instead. The fixture values were entered
 from public knowledge of these landmark sites and are marked unverified until re-recorded from the
 live services (see below); reports say so in `warnings`. Layers nobody checked at the three sites

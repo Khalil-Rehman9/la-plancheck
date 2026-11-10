@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from lapc_geo import GeocodeFailed, OutsideCityOfLA, ParcelNotFound
+from lapc_geo import GeocodeFailed, OutsideCityOfLA, OutsideFixtureCoverage, ParcelNotFound
 from lapc_rules import SiteFacts
 
 from ..pdf import render_feasibility_pdf
@@ -76,6 +76,8 @@ async def feasibility(body: FeasibilityRequest, ctx: Context) -> FeasibilityRepo
         raise _not_found("parcel_not_found", exc) from exc
     except GeocodeFailed as exc:
         raise _not_found("geocode_failed", exc) from exc
+    except OutsideFixtureCoverage as exc:
+        raise _not_found("outside_fixture_coverage", exc) from exc
     except OutsideCityOfLA as exc:
         raise _not_found("outside_city_of_la", exc) from exc
 
@@ -106,6 +108,8 @@ async def feasibility_pdf(
         raise _not_found("parcel_not_found", exc) from exc
     except GeocodeFailed as exc:
         raise _not_found("geocode_failed", exc) from exc
+    except OutsideFixtureCoverage as exc:
+        raise _not_found("outside_fixture_coverage", exc) from exc
     except OutsideCityOfLA as exc:
         raise _not_found("outside_city_of_la", exc) from exc
     pdf = await run_in_threadpool(render_feasibility_pdf, report)

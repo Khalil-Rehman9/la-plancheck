@@ -249,6 +249,7 @@ export type ApiErrorCode =
   | "parcel_not_found"
   | "geocode_failed"
   | "outside_city_of_la"
+  | "outside_fixture_coverage"
   | "unsupported_file_type"
   | "upload_too_large"
   | "payment_required"
@@ -269,6 +270,7 @@ export const API_ERROR_TITLES: Record<ApiErrorCode, string> = {
   parcel_not_found: "No parcel found",
   geocode_failed: "Address not found",
   outside_city_of_la: "Outside the City of Los Angeles",
+  outside_fixture_coverage: "Not covered by the offline sample data",
   unsupported_file_type: "Unsupported file type",
   upload_too_large: "File too large",
   payment_required: "No credits left",

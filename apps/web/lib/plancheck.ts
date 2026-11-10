@@ -380,6 +380,7 @@ export type JobErrorCode =
   | "parcel_not_found"
   | "geocode_failed"
   | "outside_city_of_la"
+  | "outside_fixture_coverage"
   | "extraction_failed"
   | "internal_error";
 

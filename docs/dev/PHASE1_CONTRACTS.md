@@ -197,7 +197,7 @@ Request:
 { "address": "605 S Irving Blvd, Los Angeles, CA 90005" }      // or { "apn": "5503-016-001" }
 // optional: "include_summary": true (default true), "proposal": null (Phase 2)
 ```
-Errors: 404 `{ "detail": {"code": "parcel_not_found" | "geocode_failed" | "outside_city_of_la", "message": "..."} }`, 422 for validation.
+Errors: 404 `{ "detail": {"code": "parcel_not_found" | "geocode_failed" | "outside_city_of_la" | "outside_fixture_coverage", "message": "..."} }`, 422 for validation.
 
 Response `FeasibilityReport` (all keys always present; nulls allowed):
 ```jsonc

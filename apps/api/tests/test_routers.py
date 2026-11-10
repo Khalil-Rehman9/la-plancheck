@@ -219,7 +219,11 @@ def test_feasibility_outside_city(client: TestClient, monkeypatch) -> None:  # t
     monkeypatch.setattr(ctx, "geocoder", FarAway())
     response = client.post("/feasibility", json={"address": "1 Market St, San Francisco, CA"})
     assert response.status_code == 404
-    assert response.json()["detail"]["code"] == "outside_city_of_la"
+    # The fixture boundary is hand-built, so the API must not claim the point is outside the City.
+    detail = response.json()["detail"]
+    assert detail["code"] == "outside_fixture_coverage"
+    assert "offline fixture data" in detail["message"]
+    assert "make seed" in detail["message"]
 
 
 def test_cors_allows_the_web_origin(client: TestClient) -> None:

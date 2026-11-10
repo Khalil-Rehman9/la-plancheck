@@ -10,6 +10,7 @@ from .geocode import Geocoder, get_geocoder
 from .models import (
     GeocodeResult,
     OutsideCityOfLA,
+    OutsideFixtureCoverage,
     OverlayHit,
     Parcel,
     ParcelNotFound,
@@ -55,9 +56,29 @@ def derive_hcr(zoning: list[ZoningHit], catalog: Catalog) -> OverlayHit | None:
     )
 
 
+def _boundary_is_hand_built(store: ParcelStore) -> bool:
+    """True when the store's boundary layer was never recorded from the live service."""
+    vintage = getattr(store, "vintage", None)
+    catalog = getattr(store, "catalog", None)
+    boundary = getattr(catalog, "boundary", None)
+    if not callable(vintage) or boundary is None:
+        return False
+    try:
+        return vintage().get(boundary.key) is None
+    except Exception:  # pragma: no cover - a store without vintages is treated as real data
+        return False
+
+
 def _check_within_city(store: ParcelStore, lon: float, lat: float, what: str) -> None:
     inside = store.within_city(lon, lat)
     if inside is False:
+        if _boundary_is_hand_built(store):
+            raise OutsideFixtureCoverage(
+                f"{what} ({lon:.5f}, {lat:.5f}) is outside the area covered by the offline "
+                "fixture data, which records only the three sample sites; it may well be inside "
+                "the City of Los Angeles. Seed the real GIS layers (make seed) and run the API "
+                "with LAPC_DATA_MODE=postgis to check any City address."
+            )
         raise OutsideCityOfLA(
             f"{what} ({lon:.5f}, {lat:.5f}) is outside the City of Los Angeles boundary"
         )

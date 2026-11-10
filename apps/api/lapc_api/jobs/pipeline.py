@@ -30,7 +30,7 @@ from lapc_extract import (
     get_backend,
     render_sheet_png,
 )
-from lapc_geo import GeocodeFailed, OutsideCityOfLA, ParcelNotFound
+from lapc_geo import GeocodeFailed, OutsideCityOfLA, OutsideFixtureCoverage, ParcelNotFound
 
 from ..db import AccountsRepo, AppDbError, JobRecord, JobsRepo, UsageRepo
 from ..pdf import render_plancheck_pdf
@@ -80,6 +80,8 @@ def map_error(exc: BaseException) -> tuple[str, str]:
         return "parcel_not_found", str(exc)
     if isinstance(exc, GeocodeFailed):
         return "geocode_failed", str(exc)
+    if isinstance(exc, OutsideFixtureCoverage):
+        return "outside_fixture_coverage", str(exc)
     if isinstance(exc, OutsideCityOfLA):
         return "outside_city_of_la", str(exc)
     if isinstance(exc, ExtractionError | UnsupportedFormat):

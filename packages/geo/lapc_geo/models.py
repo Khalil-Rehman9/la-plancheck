@@ -57,6 +57,14 @@ class OutsideCityOfLA(LapcGeoError):
     """The geocoded point falls outside the City of Los Angeles boundary."""
 
 
+class OutsideFixtureCoverage(OutsideCityOfLA):
+    """The point is outside the hand-built fixture boundary, which covers only the sample sites.
+
+    Raised instead of :class:`OutsideCityOfLA` when the store's boundary layer was never recorded
+    from the live service, so "outside the boundary" says nothing about the real City limits.
+    """
+
+
 class Dataset(BaseModel):
     """One entry of ``datasets.yaml`` (see the entry shape in the contracts)."""
 
